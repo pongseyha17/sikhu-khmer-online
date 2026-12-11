@@ -1,0 +1,4690 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>បៀរស៊ីគូខ្មែរ - Khmer Sikou Card Game</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Khmer & English Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --felt-center: #12613b;
+      --felt-mid: #0b462a;
+      --felt-edge: #052616;
+      --wood-rim: #3e2212;
+      --gold: #f5c84c;
+      --card-w: 64px;
+      --card-h: 92px;
+      --open-card-w: 46px;
+      --open-card-h: 66px;
+      --pair-card-w: 31px;
+      --pair-card-h: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Kantumruy Pro', system-ui, sans-serif;
+      background: radial-gradient(circle at center, #11241a 0%, #060f0a 100%);
+      color: #f8fafc;
+    }
+
+    /* Portrait Hint Overlay */
+    #rotateOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 22, 14, 0.96);
+      backdrop-filter: blur(8px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    @media (max-width: 767px) and (orientation: portrait) {
+      #rotateOverlay { display: flex; }
+    }
+    .rotate-phone-icon {
+      font-size: 3.5rem;
+      animation: rotateHint 1.8s ease-in-out infinite;
+      color: var(--gold);
+    }
+    @keyframes rotateHint {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-90deg); }
+    }
+
+    .game-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      height: 46px;
+      min-height: 46px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(10, 28, 18, 0.95), rgba(7, 20, 13, 0.85));
+      border-bottom: 1px solid rgba(245, 200, 76, 0.25);
+      z-index: 30;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      background: rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(245, 200, 76, 0.38);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.79rem;
+      color: #fef3c7;
+      max-width: 30vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .top-btn {
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 200, 76, 0.45);
+      background: rgba(245, 200, 76, 0.12);
+      color: #fde68a;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .top-btn:hover {
+      background: rgba(245, 200, 76, 0.26);
+      color: #fff;
+    }
+
+    /* Table Stage */
+    .table-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      overflow: hidden;
+    }
+
+    .sikou-table {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1240px;
+      border-radius: 145px / 95px;
+      background: radial-gradient(ellipse at center, var(--felt-center) 0%, var(--felt-mid) 58%, var(--felt-edge) 100%);
+      border: 10px solid var(--wood-rim);
+      box-shadow:
+        inset 0 0 0 2px rgba(245, 200, 76, 0.35),
+        inset 0 0 60px rgba(0, 0, 0, 0.65),
+        0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .sikou-table::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 132px / 84px;
+      border: 1.5px dashed rgba(245, 200, 76, 0.22);
+      pointer-events: none;
+    }
+
+    /* Center Deck Area */
+    .table-center {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .deck-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .deck-stack {
+      position: relative;
+      width: 54px;
+      height: 76px;
+      cursor: default;
+    }
+    .deck-stack.can-draw { cursor: pointer; }
+    .deck-stack.can-draw .card-back {
+      box-shadow: 0 0 18px rgba(245, 200, 76, 0.9);
+      animation: pulseDeck 1.2s infinite;
+    }
+    @keyframes pulseDeck {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .deck-count-badge {
+      position: absolute;
+      bottom: -7px;
+      right: -9px;
+      background: linear-gradient(135deg, #f5c84c, #c58b16);
+      color: #1a1204;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      z-index: 5;
+    }
+
+    /* Seat Layout */
+    .seat {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .seat-bottom {
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: column;
+      align-items: center;
+      width: 94%;
+      max-width: 900px;
+      gap: 5px;
+      z-index: 25;
+    }
+
+    .seat-right {
+      right: 12px;
+      top: 48%;
+      transform: translateY(-50%);
+      flex-direction: row-reverse;
+    }
+
+    .seat-left {
+      left: 12px;
+      top: 48%;
+      transform: translateY(-50%);
+      flex-direction: row;
+    }
+
+    .seat-top {
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: column;
+    }
+
+    .seat-top-right {
+      top: 8px;
+      right: 8%;
+      flex-direction: column;
+    }
+
+    .seat-top-left {
+      top: 8px;
+      left: 8%;
+      flex-direction: column;
+    }
+
+    .seat-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Player Card Box */
+    .player-card-box {
+      background: rgba(5, 22, 13, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 5px 9px;
+      min-width: 118px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .seat.is-turn .player-card-box {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(245, 200, 76, 0.65);
+      background: rgba(16, 52, 32, 0.94);
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 3px;
+    }
+
+    .player-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .badge-dealer {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1c1002;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-one-left {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+      white-space: nowrap;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+      animation: oneCardPulse 1s infinite alternate;
+      z-index: 6;
+    }
+    @keyframes oneCardPulse {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.07); }
+    }
+
+    .bot-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-fan {
+      display: flex;
+      align-items: center;
+      height: 24px;
+    }
+    .mini-fan .mini-back {
+      width: 16px;
+      height: 22px;
+      margin-left: -8px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.65);
+      background-color: var(--back-base);
+      background-image: var(--back-img);
+      background-size: var(--back-size);
+    }
+    .mini-fan .mini-back:first-child { margin-left: 0; }
+
+    /* Dropped & Eaten Pairs Tray in front of each player */
+    .pairs-tray {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(245, 200, 76, 0.2);
+      min-height: 52px;
+      max-width: 210px;
+      justify-content: center;
+    }
+    .pairs-tray.human-tray {
+      max-width: 310px;
+      min-height: 52px;
+    }
+    .pairs-tray:empty::after {
+      content: attr(data-empty-label);
+      font-size: 0.62rem;
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    .pair-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 1px 1px 4px;
+      border-radius: 5px;
+    }
+    .pair-group.is-eaten {
+      box-shadow: 0 0 0 1px rgba(245, 200, 76, 0.72);
+      background: rgba(245, 200, 76, 0.14);
+    }
+    .pair-group .playing-card.pair-size:nth-child(2) {
+      margin-left: -14px;
+      margin-top: 3px;
+    }
+    .pair-tag {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.52rem;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 4px;
+      line-height: 1.25;
+      z-index: 4;
+      white-space: nowrap;
+    }
+    .pair-tag.tag-eat {
+      background: #f5c84c;
+      color: #1c1002;
+    }
+    .pair-tag.tag-drop {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    /* Start screen (shown on entry; the game only deals after pressing Start) */
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1040;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at center, #12613b 0%, #0b462a 45%, #04150c 100%);
+    }
+    #startScreen.d-none { display: none !important; }
+    .start-card {
+      width: min(440px, 100%);
+      text-align: center;
+      padding: 18px 18px 16px;
+      border-radius: 18px;
+      background: rgba(5, 22, 13, 0.82);
+      border: 1.5px solid rgba(245, 200, 76, 0.55);
+      box-shadow: 0 16px 44px rgba(0,0,0,0.7);
+    }
+    .start-title { font-size: 1.6rem; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+    .start-summary { font-size: 0.85rem; color: #fde68a; margin: 6px 0 10px; }
+    .start-card .player-count-btn { width: 46px; height: 46px; }
+    .btn-start {
+      width: 100%;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid #fef08a;
+      background: linear-gradient(135deg, #f5c84c, #c58b16);
+      color: #1a1204;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+    }
+    .btn-start:hover { filter: brightness(1.08); }
+
+    /* ===== Online lobby ===== */
+    .btn-online {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #e0f2fe;
+      background: linear-gradient(135deg, #0369a1, #0c4a6e);
+      border: 1px solid #7dd3fc;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .btn-online:hover { filter: brightness(1.15); color: #fff; }
+    .lobby-id {
+      font-family: 'Courier New', monospace;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 8px;
+      padding: 6px 4px 6px 12px;
+      margin: 6px 0;
+      color: var(--gold);
+      border: 2px dashed rgba(245,200,76,0.7);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      user-select: all;
+    }
+    .lobby-list { margin: 6px 0 10px; text-align: left; }
+    .lobby-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px; margin-bottom: 4px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.07);
+      font-size: 0.9rem;
+    }
+    .lobby-row.is-bot { opacity: 0.55; font-style: italic; }
+    #lobbyMsg.err { color: #fca5a5; font-weight: 600; }
+    .net-toast {
+      position: fixed; left: 50%; top: 14px; transform: translateX(-50%);
+      z-index: 3000;
+      padding: 8px 16px; border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid #fde68a; color: #fde68a;
+      font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+
+    /* ===== Card faces ===== */
+    html.face-ivory .playing-card, .face-ivory .playing-card {
+      background: linear-gradient(160deg, #fffdf4 0%, #f4ead0 100%);
+      border-color: #d8c995;
+    }
+    html.face-night .playing-card, .face-night .playing-card {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border-color: #475569;
+    }
+    html.face-night .playing-card.red, .face-night .playing-card.red { color: #fb7185; }
+    html.face-night .playing-card.black, .face-night .playing-card.black { color: #e2e8f0; }
+    html.face-gold .playing-card, .face-gold .playing-card {
+      background: linear-gradient(160deg, #fffbea 0%, #fde9a2 100%);
+      border: 2px solid #c58b16;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.7);
+    }
+    html.face-gold .playing-card.pair-size, .face-gold .playing-card.pair-size { border-width: 1px; }
+
+    /* Card pickers (settings) */
+    .picker-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid transparent;
+      border-radius: 10px; padding: 5px 5px 3px;
+      color: #e2e8f0; font-size: 0.62rem; font-weight: 600;
+    }
+    .swatch.selected { border-color: var(--gold); background: rgba(245,200,76,0.16); }
+    .swatch .card-back, .swatch .playing-card { width: 38px; height: 54px; border-radius: 6px; flex-shrink: 0; }
+    .swatch .card-back::after { font-size: 0.9rem; }
+    .swatch .playing-card { padding: 2px 3px; cursor: pointer; }
+    .swatch .playing-card .card-rank { font-size: 0.7rem; }
+    .swatch .playing-card .card-center-suit { font-size: 1.1rem; }
+    .card-preview { display: flex; justify-content: center; gap: 10px; padding: 10px; border-radius: 12px; background: radial-gradient(circle, #14703f, #0b462a); }
+    .card-preview > * { width: 56px; height: 80px; }
+    .card-preview .card-back { width: 56px; height: 80px; }
+
+    /* ===== Voice / chat / stickers ===== */
+    .top-btn.active { background: rgba(74,222,128,0.28); border-color: #4ade80; color: #bbf7d0; }
+    .top-btn { position: relative; }
+    .chat-badge {
+      position: absolute; top: -6px; right: -6px;
+      min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; background: #ef4444; color: #fff;
+      font-size: 0.65rem; font-weight: 700; line-height: 17px; text-align: center;
+    }
+    .chat-panel {
+      position: fixed; right: 10px; bottom: 10px; z-index: 1200;
+      width: min(350px, 94vw);
+      display: flex; flex-direction: column;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(14,50,32,0.97), rgba(6,22,14,0.98));
+      border: 1.5px solid rgba(245,200,76,0.7);
+      box-shadow: 0 16px 44px rgba(0,0,0,0.8);
+      overflow: hidden;
+    }
+    .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-weight: 700; color: var(--gold); font-size: 0.95rem; background: rgba(0,0,0,0.25); }
+    .chat-head button { background: rgba(255,255,255,0.1); border: 0; color: #fde68a; width: 26px; height: 26px; border-radius: 50%; line-height: 1; }
+    .chat-log { height: 170px; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; }
+    .chat-empty { margin: auto; text-align: center; font-size: 0.78rem; opacity: 0.6; padding: 0 12px; }
+    .chat-msg { display: flex; gap: 7px; align-items: flex-end; max-width: 92%; }
+    .chat-msg.me { flex-direction: row-reverse; align-self: flex-end; }
+    .chat-ava { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800; color: #fff; border: 2px solid rgba(255,255,255,0.55); }
+    .chat-body { display: flex; flex-direction: column; min-width: 0; }
+    .chat-msg.me .chat-body { align-items: flex-end; }
+    .chat-name { font-size: 0.64rem; color: #fde68a; margin: 0 4px 1px; font-weight: 700; }
+    .chat-text { padding: 6px 11px; border-radius: 15px 15px 15px 4px; background: #f1f5f9; color: #0f172a; font-size: 0.82rem; line-height: 1.3; word-break: break-word; }
+    .chat-msg.me .chat-text { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border-radius: 15px 15px 4px 15px; }
+    .sticker-card {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 74px; padding: 6px 12px 5px;
+      border-radius: 18px; border: 3px solid #fff;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,0,0,0.25);
+      transform: rotate(-3deg);
+      color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+    }
+    .sticker-card .stk-e { font-size: 2.1rem; line-height: 1.1; }
+    .sticker-card .stk-t { font-size: 0.72rem; font-weight: 800; margin-top: 1px; white-space: nowrap; }
+    .chat-msg.me .sticker-card { transform: rotate(3deg); }
+    .chat-tabs { display: flex; gap: 4px; padding: 5px 8px 0; background: rgba(0,0,0,0.18); }
+    .chat-tab { flex: 1; border: 0; border-radius: 10px 10px 0 0; padding: 5px 4px; font-size: 0.76rem; font-weight: 700; color: #cbd5e1; background: rgba(255,255,255,0.06); }
+    .chat-tab.active { background: rgba(245,200,76,0.22); color: #fde68a; }
+    .chat-picker { background: rgba(0,0,0,0.18); padding: 7px 8px; max-height: 128px; overflow-y: auto; }
+    .stk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stk-tile { border: 2px solid #fff; border-radius: 12px; padding: 3px 2px 2px; display: flex; flex-direction: column; align-items: center; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); transition: transform 0.12s; }
+    .stk-tile:active, .stk-tile:hover { transform: scale(1.08) rotate(-2deg); }
+    .stk-tile .e { font-size: 1.45rem; line-height: 1.1; }
+    .stk-tile .t { font-size: 0.56rem; font-weight: 800; line-height: 1.1; text-align: center; }
+    .phrase-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .phrase-chip { border: 1px solid rgba(245,200,76,0.55); background: rgba(245,200,76,0.12); color: #fef3c7; border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; font-weight: 600; }
+    .phrase-chip:hover, .phrase-chip:active { background: rgba(245,200,76,0.32); }
+    .chat-input { display: flex; gap: 6px; padding: 7px 8px 9px; background: rgba(0,0,0,0.25); }
+    .chat-input input { flex: 1; min-width: 0; font-size: 0.84rem; border-radius: 999px; padding-left: 14px; }
+    .chat-input button { border-radius: 999px; padding: 0 16px; }
+    .chat-bubble {
+      position: fixed; z-index: 1600; pointer-events: none;
+      max-width: 220px; padding: 6px 12px; border-radius: 16px;
+      background: #fff; color: #111827; font-size: 0.82rem; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      animation: bubblePop 0.3s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+      word-break: break-word;
+    }
+    .chat-bubble .who { color: #b45309; margin-right: 4px; }
+    .chat-bubble.sticker { background: transparent; box-shadow: none; padding: 0; }
+    .chat-bubble.sticker .sticker-card { min-width: 92px; padding: 8px 16px 7px; }
+    .chat-bubble.sticker .stk-e { font-size: 3rem; }
+    .chat-bubble.sticker .stk-t { font-size: 0.85rem; }
+    @keyframes bubblePop { from { transform: translate(-50%, -100%) scale(0.3); opacity: 0; } to { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
+    .chat-bubble.below { animation-name: bubblePopBelow; }
+    @keyframes bubblePopBelow { from { transform: translate(-50%, 0) scale(0.3); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+    /* hide scrollbars in the chat area (scrolling still works with wheel / touch / keys) */
+    .chat-log, .chat-picker, .chat-stickers {
+      scrollbar-width: none;        /* Firefox */
+      -ms-overflow-style: none;     /* old Edge */
+    }
+    .chat-log::-webkit-scrollbar, .chat-picker::-webkit-scrollbar, .chat-stickers::-webkit-scrollbar {
+      display: none;                /* Chrome, Safari, Android */
+      width: 0; height: 0;
+    }
+    .lobby-found {
+      padding: 12px; margin: 6px 0 10px; border-radius: 12px;
+      background: rgba(74,222,128,0.12); border: 1px solid #4ade80;
+    }
+
+    /* ===== Home screen (redesigned) ===== */
+    #startScreen {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(245,200,76,0.18), transparent 55%),
+        radial-gradient(circle at 50% 55%, #14703f 0%, #0b462a 48%, #03120a 100%);
+    }
+    .start-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .start-bg span {
+      position: absolute;
+      bottom: -12%;
+      left: var(--x);
+      font-size: var(--s);
+      color: rgba(255,255,255,0.09);
+      animation: floatSuit var(--t) linear var(--d) infinite;
+    }
+    .start-bg span.red { color: rgba(239,68,68,0.13); }
+    @keyframes floatSuit {
+      from { transform: translateY(0) rotate(0deg); }
+      to   { transform: translateY(-125vh) rotate(360deg); }
+    }
+    .start-card {
+      position: relative;
+      width: min(460px, 100%);
+      padding: 20px 20px 18px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(10,38,24,0.88), rgba(4,18,11,0.9));
+      border: 1.5px solid rgba(245,200,76,0.6);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.08);
+      backdrop-filter: blur(6px);
+      animation: startRise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+    @keyframes startRise { from { transform: translateY(24px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+    .start-logo { position: relative; height: 84px; margin: -4px auto 6px; width: 150px; }
+    .logo-card {
+      position: absolute;
+      top: 6px;
+      width: 52px;
+      height: 74px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #d4d4d8;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      line-height: 1;
+      transform-origin: 50% 100%;
+    }
+    .logo-card b { font-size: 1.5rem; }
+    .logo-card i { font-style: normal; font-size: 1.7rem; }
+    .logo-card.red { color: #dc2626; }
+    .logo-card.black { color: #111827; }
+    .lc1 { left: 6px;  transform: rotate(-16deg); animation: logoSway 3.2s ease-in-out infinite; }
+    .lc2 { left: 49px; transform: rotate(0deg) translateY(-6px); z-index: 2; animation: logoSway 3.2s ease-in-out 0.25s infinite; }
+    .lc3 { left: 92px; transform: rotate(16deg); animation: logoSway 3.2s ease-in-out 0.5s infinite; }
+    @keyframes logoSway { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+    .start-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: linear-gradient(180deg, #fff3b0, #f5c84c 55%, #c58b16);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      letter-spacing: 0.5px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.55));
+    }
+    .start-sub { font-size: 0.82rem; opacity: 0.75; margin-bottom: 10px; }
+    .start-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .start-chip {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(245,200,76,0.4);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .start-section-label { font-size: 0.8rem; font-weight: 600; color: var(--gold); margin-bottom: 8px; }
+    .start-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+    .start-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #f1f5f9;
+      font-size: 0.7rem;
+      font-weight: 600;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .start-tile .tile-ico { font-size: 1.35rem; line-height: 1; }
+    .start-tile:hover { transform: translateY(-2px); background: rgba(245,200,76,0.14); border-color: rgba(245,200,76,0.6); }
+    .btn-start { position: relative; overflow: hidden; font-size: 1.1rem; letter-spacing: 0.3px; }
+    .btn-start::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -60%;
+      width: 40%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: skewX(-20deg);
+      animation: startShine 3s ease-in-out infinite;
+    }
+    @keyframes startShine { 0%, 55% { left: -60%; } 100% { left: 140%; } }
+    @media (max-height: 500px) {
+      .start-logo, .start-sub { display: none; }
+      .start-card { padding: 10px 14px; }
+      .start-title { font-size: 1.25rem; }
+      .start-chips { margin-bottom: 8px; }
+      .start-tiles { margin: 8px 0; }
+      .start-tile { padding: 5px 2px; }
+      .start-tile .tile-ico { font-size: 1.05rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .start-bg span, .logo-card, .btn-start::after { animation: none !important; }
+    }
+    @media (max-height: 500px) {
+      .start-card { padding: 10px 14px; }
+      .start-title { font-size: 1.2rem; }
+      .btn-start { padding: 7px 12px; font-size: 0.9rem; }
+      .start-card .player-count-btn { width: 38px; height: 38px; font-size: 0.95rem; }
+    }
+
+    /* Win celebration */
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1500; overflow: hidden; }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      will-change: transform, opacity;
+    }
+    @keyframes winPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .seat.is-winner .player-card-box { animation: winPulse 0.9s ease-in-out 3; }
+
+    /* Dealing animation */
+    .deal-fly {
+      position: fixed;
+      width: 34px;
+      height: 48px;
+      border-radius: 5px;
+      border: 2px solid #fff;
+      background-color: var(--back-base);
+      background-image: var(--back-img);
+      background-size: var(--back-size);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+      z-index: 2000;
+      pointer-events: none;
+      transition: transform 0.42s cubic-bezier(0.25, 0.8, 0.3, 1), opacity 0.42s ease-in;
+    }
+
+    /* Round result panel & revealed hands */
+    .result-panel {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%);
+      z-index: 60;
+      width: min(310px, 62%);
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(13,46,29,0.96), rgba(7,25,16,0.97));
+      border: 1.5px solid rgba(245, 200, 76, 0.7);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.75);
+      animation: panelPop 0.55s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+    }
+    @keyframes panelPop {
+      0%   { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      60%  { transform: translate(-50%, -50%) scale(1.07); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .result-trophy { display: inline-block; font-size: 1.5rem; animation: trophyBounce 0.9s ease-in-out 3; }
+    @keyframes trophyBounce {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      40% { transform: translateY(-7px) rotate(-10deg); }
+      70% { transform: translateY(0) rotate(8deg); }
+    }
+    .result-head { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; font-size: 0.95rem; }
+    .result-toggle {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(245,200,76,0.4);
+      color: #fde68a;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+    .result-panel.collapsed .result-body { display: none; }
+    .reveal-fan { display: flex; align-items: center; min-height: 44px; padding-left: 2px; }
+    .reveal-fan .playing-card.pair-size { margin-left: -12px; }
+    .reveal-fan .playing-card.pair-size:first-child { margin-left: 0; }
+    .reveal-fan .reveal-empty { font-size: 0.62rem; color: #86efac; font-weight: 700; }
+    .seat.is-winner .player-card-box { border-color: #4ade80; box-shadow: 0 0 18px rgba(74,222,128,0.7); }
+
+    /* Eat / not-eat indicator in front of each player */
+    .action-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+      white-space: nowrap;
+      animation: tagPop 0.25s ease-out;
+    }
+    .action-tag:empty { display: none; }
+    .action-tag.tag-yes { background: #16a34a; color: #fff; border: 1px solid #86efac; }
+    .action-tag.tag-no { background: #991b1b; color: #fff; border: 1px solid #fca5a5; }
+    @keyframes tagPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* Open Card Slot */
+    .open-slot {
+      min-width: calc(var(--open-card-w) + 8px);
+      padding: 0 4px;
+      height: calc(var(--open-card-h) + 8px);
+      border-radius: 8px;
+      border: 1.5px dashed rgba(245, 200, 76, 0.34);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .open-slot::after {
+      content: attr(data-empty-label);
+      font-size: 0.55rem;
+      color: rgba(255, 255, 255, 0.32);
+      position: absolute;
+      pointer-events: none;
+    }
+    .open-slot.has-card::after { display: none; }
+    .open-slot.is-active-open {
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 18px rgba(245, 200, 76, 0.75);
+      background: rgba(245, 200, 76, 0.14);
+    }
+    .open-slot .playing-card.open-size { margin-left: calc(var(--open-card-w) * -1 + var(--step, 20px)); }
+    .open-slot .playing-card.open-size:first-of-type { margin-left: 0; }
+    .open-slot .playing-card.open-size:last-child { box-shadow: 0 0 0 2px rgba(245,200,76,0.55), 0 4px 10px rgba(0,0,0,0.5); z-index: 2; }
+    .open-slot-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #0f172a;
+      color: #fde68a;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 200, 76, 0.5);
+      z-index: 6;
+    }
+
+    /* Playing Cards Design */
+    .playing-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 9px;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .playing-card.open-size {
+      width: var(--open-card-w);
+      height: var(--open-card-h);
+      padding: 3px 4px;
+      border-radius: 7px;
+      cursor: default;
+    }
+
+    .playing-card.pair-size {
+      width: var(--pair-card-w);
+      height: var(--pair-card-h);
+      padding: 2px 3px;
+      border-radius: 5px;
+      border: 1px solid #94a3b8;
+      cursor: default;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .playing-card.red { color: #dc2626; }
+    .playing-card.black { color: #0f172a; }
+
+    .playing-card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .playing-card.pair-size::before { display: none; }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.95;
+      width: fit-content;
+      z-index: 2;
+    }
+    .card-corner.bottom-right {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+    .playing-card.pair-size .card-corner.bottom-right { display: none; }
+
+    .card-rank {
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: -0.5px;
+    }
+    .playing-card.open-size .card-rank { font-size: 0.74rem; }
+    .playing-card.pair-size .card-rank { font-size: 0.64rem; line-height: 1; }
+
+    .card-suit-small { font-size: 0.74rem; }
+    .playing-card.open-size .card-suit-small { font-size: 0.6rem; }
+    .playing-card.pair-size .card-suit-small { font-size: 0.54rem; line-height: 1; }
+
+    .card-center-art {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .card-center-suit {
+      font-size: 1.7rem;
+      line-height: 1;
+      opacity: 0.92;
+    }
+    .playing-card.open-size .card-center-suit { font-size: 1.2rem; }
+    .playing-card.pair-size .card-center-art {
+      top: 64%;
+      left: 60%;
+    }
+    .playing-card.pair-size .card-center-suit { font-size: 0.85rem; }
+
+    .card-royal-tag {
+      font-size: 0.58rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+      padding: 0 3px;
+      margin-top: -2px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .playing-card.open-size .card-royal-tag,
+    .playing-card.pair-size .card-royal-tag { display: none; }
+
+    /* Card Back Design (themeable through CSS variables) */
+    :root {
+      --back-base: #7f1d1d;
+      --back-img: repeating-linear-gradient(45deg, rgba(245,200,76,0.24) 0 2px, transparent 2px 8px), repeating-linear-gradient(-45deg, rgba(245,200,76,0.24) 0 2px, transparent 2px 8px);
+      --back-size: auto;
+      --back-glyph: '❖';
+      --back-glyph-color: #f5c84c;
+      --back-border: #f8fafc;
+    }
+    .card-back {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: 2px solid var(--back-border);
+      background-color: var(--back-base);
+      background-image: var(--back-img);
+      background-size: var(--back-size);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-back::after {
+      content: var(--back-glyph);
+      color: var(--back-glyph-color);
+      font-size: 1.2rem;
+    }
+
+    /* Human Hand & Controls */
+    .human-top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .human-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(5, 22, 13, 0.8);
+      border: 1px solid rgba(245, 200, 76, 0.35);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.76rem;
+    }
+
+    .human-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+
+    .human-hand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 6px 2px;
+      min-height: calc(var(--card-h) + 12px);
+    }
+
+    .playing-card.interactive:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.55);
+    }
+    .playing-card.selected {
+      transform: translateY(-13px) !important;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 16px rgba(245, 200, 76, 0.85);
+    }
+    .playing-card.match-highlight {
+      border: 2px solid #22c55e;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.85);
+    }
+
+    .action-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-game {
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-game:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none;
+    }
+    .btn-game:not(:disabled):hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-eat {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      border: 1px solid #86efac;
+    }
+    .btn-eat.priority-win {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1c1002;
+      border: 1.5px solid #fef3c7;
+      animation: eatPriority 0.85s infinite alternate;
+    }
+    @keyframes eatPriority {
+      from { transform: scale(1); box-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+      to { transform: scale(1.06); box-shadow: 0 0 22px rgba(251, 191, 36, 0.95); }
+    }
+
+    .btn-pass {
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      color: #fff;
+      border: 1px solid #fca5a5;
+    }
+    .btn-pair {
+      background: linear-gradient(135deg, #eab308, #a16207);
+      color: #181102;
+      border: 1px solid #fef08a;
+    }
+
+    /* Modals */
+    .modal-content.khmer-modal {
+      background: linear-gradient(160deg, #0d2e1d 0%, #071910 100%);
+      border: 1.5px solid rgba(245, 200, 76, 0.55);
+      color: #f8fafc;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+    .khmer-modal .modal-header { border-bottom: 1px solid rgba(245, 200, 76, 0.25); }
+    .khmer-modal .modal-footer { border-top: 1px solid rgba(245, 200, 76, 0.25); }
+    .khmer-modal .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+    .player-count-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: 1.5px solid rgba(245, 200, 76, 0.4);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fef3c7;
+      transition: all 0.2s;
+    }
+    .player-count-btn.active,
+    .player-count-btn:hover {
+      background: linear-gradient(135deg, #f5c84c, #c58b16);
+      color: #1a1204;
+      border-color: #fff;
+    }
+
+    /* Card zone: pairs + open card side by side, same side for every player */
+    .card-zone {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .seat:not(.seat-bottom) .pairs-tray { max-width: 150px; }
+
+    /* Wallet & money */
+    .wallet-pill {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(245,200,76,0.5);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .player-money {
+      font-size: 0.66rem;
+      color: #fde68a;
+      text-align: center;
+      margin-top: 2px;
+    }
+    #humanMoney { color: #fde68a; font-weight: 600; }
+    .money-win { color: #4ade80; }
+    .money-lose { color: #f87171; }
+
+    /* Spin wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 8px auto 14px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid #f5c84c;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+      z-index: 5;
+    }
+    .wheel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid var(--gold);
+      box-shadow: 0 0 24px rgba(245,200,76,0.45), inset 0 0 18px rgba(0,0,0,0.5);
+      transition: transform 4.2s cubic-bezier(0.12, 0.7, 0.1, 1);
+      overflow: hidden;
+    }
+    .wheel-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .wheel-label span {
+      margin-top: 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .wheel-hub {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 34px; height: 34px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fde68a, #c58b16);
+      border: 3px solid #fff;
+      z-index: 4;
+    }
+
+    /* Compact mobile landscape adjustments */
+    @media (max-height: 500px) {
+      :root {
+        --card-w: 50px;
+        --card-h: 72px;
+        --open-card-w: 38px;
+        --open-card-h: 54px;
+        --pair-card-w: 24px;
+        --pair-card-h: 34px;
+      }
+      .top-bar { height: 38px; min-height: 38px; }
+      .sikou-table { border-width: 6px; border-radius: 90px / 60px; }
+      .sikou-table::before { inset: 8px; border-radius: 82px / 54px; }
+      .player-card-box { padding: 3px 7px; min-width: 100px; }
+      .player-name { font-size: 0.68rem; }
+      .pairs-tray { min-height: 40px; max-width: 150px; gap: 4px; }
+      .pairs-tray.human-tray { max-width: 210px; min-height: 40px; }
+      .card-rank { font-size: 0.78rem; }
+      .card-center-suit { font-size: 1.3rem; }
+      .btn-game { padding: 5px 11px; font-size: 0.75rem; }
+      .wheel-wrap { width: 190px; height: 190px; margin: 6px auto 8px; }
+      .wheel-label span { font-size: 0.8rem; margin-top: 12px; }
+    }
+
+    /* ===== Responsive: phones, tablets, laptops, large desktops ===== */
+    @media (max-width: 900px) {
+      .top-bar { padding: 0 6px; gap: 4px; }
+      .top-btn { padding: 3px 7px; font-size: 0.72rem; }
+      .wallet-pill { font-size: 0.68rem; padding: 2px 8px; }
+      .status-pill { max-width: 26vw; font-size: 0.68rem; padding: 3px 9px; }
+      .start-card { padding: 16px 14px 14px; }
+      .chat-panel { right: 6px; bottom: 6px; }
+    }
+    @media (min-height: 501px) and (max-height: 700px) {
+      :root {
+        --card-w: 58px; --card-h: 84px;
+        --open-card-w: 42px; --open-card-h: 60px;
+        --pair-card-w: 28px; --pair-card-h: 40px;
+      }
+    }
+    @media (min-width: 1000px) and (min-height: 701px) {
+      :root {
+        --card-w: 76px; --card-h: 109px;
+        --open-card-w: 54px; --open-card-h: 77px;
+        --pair-card-w: 36px; --pair-card-h: 51px;
+      }
+      .top-bar { height: 52px; min-height: 52px; padding: 0 18px; }
+      .top-btn { font-size: 0.86rem; padding: 5px 13px; }
+      .wallet-pill { font-size: 0.86rem; padding: 4px 14px; }
+      .status-pill { font-size: 0.92rem; max-width: 40vw; }
+      .player-name { font-size: 0.9rem; }
+      .btn-game { font-size: 1rem; padding: 9px 22px; }
+      .start-card { width: min(520px, 100%); padding: 26px 28px 22px; }
+      .start-title { font-size: 2.2rem; }
+      .chat-panel { width: 370px; }
+      .chat-log { height: 220px; }
+    }
+    @media (min-width: 1500px) and (min-height: 900px) {
+      :root {
+        --card-w: 90px; --card-h: 129px;
+        --open-card-w: 62px; --open-card-h: 89px;
+        --pair-card-w: 42px; --pair-card-h: 60px;
+      }
+      .start-card { width: min(580px, 100%); }
+    }
+    @media (max-height: 500px) {
+      .chat-panel { width: min(310px, 52vw); right: 6px; bottom: 4px; }
+      .chat-log { height: 62px; padding: 4px 8px; }
+      .chat-picker { max-height: 62px; }
+      .chat-head { padding: 4px 10px; }
+      .sticker-card .stk-e { font-size: 1.5rem; }
+      .stk-grid { grid-template-columns: repeat(5, 1fr); }
+      .card-preview > *, .card-preview .card-back { width: 44px; height: 63px; }
+    }
+    @media (max-width: 480px) { .stk-grid { grid-template-columns: repeat(4, 1fr); } .lobby-id { font-size: 1.5rem; letter-spacing: 5px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Portrait Hint -->
+  <div id="rotateOverlay">
+    <div class="rotate-phone-icon mb-3">📱</div>
+    <h5 class="text-warning fw-bold mb-2" data-i18n="rotateTitle">សូមបង្វែរទូរសព្ទមកទម្រង់ផ្តេក (Landscape)</h5>
+    <p class="small text-light opacity-75 mb-3" data-i18n="rotateDesc">ដើម្បីមើលឃើញសន្លឹកបៀរគូ ចុះ និងស៊ីនៅមុខអ្នកលេងគ្រប់គ្នាបានច្បាស់ល្អ។</p>
+    <button class="btn btn-outline-warning btn-sm" data-i18n="rotateContinue" onclick="document.getElementById('rotateOverlay').style.display='none'">
+      បន្តលេងទាំងទម្រង់នេះ
+    </button>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="startScreen">
+    <div class="start-bg" aria-hidden="true">
+      <span style="--x:5%;--s:2.6rem;--t:19s;--d:-3s">♠</span>
+      <span class="red" style="--x:16%;--s:1.8rem;--t:15s;--d:-9s">♥</span>
+      <span style="--x:28%;--s:3.2rem;--t:23s;--d:-14s">♣</span>
+      <span class="red" style="--x:41%;--s:2rem;--t:17s;--d:-5s">♦</span>
+      <span style="--x:53%;--s:2.8rem;--t:21s;--d:-11s">♠</span>
+      <span class="red" style="--x:64%;--s:3rem;--t:18s;--d:-1s">♥</span>
+      <span style="--x:75%;--s:1.9rem;--t:16s;--d:-7s">♣</span>
+      <span class="red" style="--x:86%;--s:2.5rem;--t:22s;--d:-13s">♦</span>
+      <span style="--x:94%;--s:2.1rem;--t:20s;--d:-4s">♠</span>
+    </div>
+
+    <div class="start-card">
+      <div class="start-logo" aria-hidden="true">
+        <div class="logo-card red lc1"><b>K</b><i>♥</i></div>
+        <div class="logo-card black lc2"><b>A</b><i>♠</i></div>
+        <div class="logo-card red lc3"><b>Q</b><i>♦</i></div>
+      </div>
+      <div class="start-title" data-i18n="brandTitle">♠ ♥ ស៊ីគូខ្មែរ ♣ ♦</div>
+      <div class="start-sub" data-i18n="startPrompt">កំណត់ជម្រើសរបស់អ្នក រួចចុចចាប់ផ្ដើមលេង</div>
+
+      <div class="start-chips">
+        <span class="start-chip" id="chipName"></span>
+        <span class="start-chip" id="chipBalance"></span>
+        <span class="start-chip" id="chipBet"></span>
+      </div>
+
+      <div class="start-section-label" data-i18n="selectPlayersLabel">ជ្រើសរើសចំនួនអ្នកលេង (២ ដល់ ៦ នាក់)៖</div>
+      <div class="d-flex justify-content-center gap-2" id="startPlayerCount">
+        <button type="button" class="player-count-btn" data-count="2">2</button>
+        <button type="button" class="player-count-btn" data-count="3">3</button>
+        <button type="button" class="player-count-btn active" data-count="4">4</button>
+        <button type="button" class="player-count-btn" data-count="5">5</button>
+        <button type="button" class="player-count-btn" data-count="6">6</button>
+      </div>
+
+      <div class="start-tiles">
+        <button class="start-tile" data-bs-toggle="modal" data-bs-target="#settingModal"><span class="tile-ico">⚙</span><span data-i18n="btnSetting">Setting</span></button>
+        <button class="start-tile" data-bs-toggle="modal" data-bs-target="#spinModal"><span class="tile-ico">🎡</span><span data-i18n="btnSpinTop">Spin</span></button>
+        <button class="start-tile" data-bs-toggle="modal" data-bs-target="#rulesModal"><span class="tile-ico">📖</span><span data-i18n="btnRules">របៀបលេង</span></button>
+        <button class="start-tile" onclick="toggleLanguageQuick()"><span class="tile-ico">🌐</span><span id="startLangText">ខ្មែរ</span></button>
+      </div>
+
+      <button class="btn-online" data-bs-toggle="modal" data-bs-target="#lobbyModal" data-i18n="btnOnline">🌐 លេង Online ជាមួយមិត្ត (Lobby ID)</button>
+
+      <button class="btn-start" onclick="startGameFromStartScreen()" data-i18n="btnStartGame">🃏 ចាប់ផ្ដើមលេង & ចែកបៀរ</button>
+    </div>
+  </div>
+
+  <div class="game-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <span data-i18n="brandTitle">♠ ♥ ស៊ីគូខ្មែរ ♣ ♦</span>
+        <span class="badge bg-warning text-dark d-none d-sm-inline" id="roundBadge">ក្ដារទី ១</span>
+      </div>
+
+      <div class="status-pill" id="statusBanner">...</div>
+
+      <div class="d-flex align-items-center gap-1 gap-sm-2">
+        <button class="top-btn net-only d-none" id="btnMic" onclick="voiceToggleMic()" data-i18n-title="tipMic">🎤</button>
+        <button class="top-btn net-only d-none active" id="btnSpk" onclick="voiceToggleSpeaker()" data-i18n-title="tipSpeaker">🔊</button>
+        <button class="top-btn net-only d-none" id="btnChat" onclick="chatToggle()" data-i18n-title="tipChat">💬<span class="chat-badge d-none" id="chatBadge">0</span></button>
+        <span class="wallet-pill" id="walletPill">💰 0៛</span>
+        <button class="top-btn" data-bs-toggle="modal" data-bs-target="#spinModal" data-i18n-title="tipSpin">
+          <span>🎡</span><span class="d-none d-md-inline" data-i18n="btnSpinTop">Spin</span>
+        </button>
+        <button class="top-btn" id="langQuickBtn" onclick="toggleLanguageQuick()" data-i18n-title="tipLang">
+          🌐 <span id="langQuickText">ខ្មែរ</span>
+        </button>
+        <button class="top-btn" data-bs-toggle="modal" data-bs-target="#rulesModal">
+          <span>📖</span><span class="d-none d-md-inline" data-i18n="btnRules">របៀបលេង</span>
+        </button>
+        <button class="top-btn" data-bs-toggle="modal" data-bs-target="#settingModal">
+          <span>⚙</span><span class="d-none d-sm-inline" data-i18n="btnSetting">Setting</span>
+        </button>
+        <button class="top-btn" data-bs-toggle="modal" data-bs-target="#menuModal">
+          <span>☰</span><span class="d-none d-sm-inline" data-i18n="btnMenu">Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Table Stage -->
+    <main class="table-stage">
+      <div class="sikou-table">
+        <!-- Center Deck -->
+        <div class="table-center">
+          <div class="deck-box">
+            <div class="deck-stack" id="deckStack">
+              <div class="card-back"></div>
+              <span class="deck-count-badge" id="deckCount">0</span>
+            </div>
+            <small class="text-warning opacity-75" style="font-size: 0.68rem;" data-i18n="deckLabel">គំនរបៀរ</small>
+          </div>
+          <div class="badge bg-dark bg-opacity-75 border border-warning border-opacity-25 text-warning fw-normal px-3 py-1" id="ruleModeBadge" style="font-size: 0.68rem;">
+            ...
+          </div>
+        </div>
+
+        <!-- Opponents Layer -->
+        <div id="opponentsLayer"></div>
+
+        <!-- Human Seat (Bottom) -->
+        <div class="seat seat-bottom" id="seat-0">
+          <!-- Open Card Slot + Info + Human Pairs Tray -->
+          <div class="human-top-strip">
+            <div class="human-meta-bar">
+              <span class="fw-bold text-warning" id="humanName">អ្នក (You)</span>
+              <span class="badge-dealer d-none" id="humanDealerBadge" data-i18n="dealerSixBadge">មេ (៦សន្លឹក)</span>
+              <span class="badge bg-danger d-none" id="humanOneLeftBadge" data-i18n="oneLeftBadge">សល់ ១ សន្លឹក! (ដល់)</span>
+              <span id="humanMoney"></span>
+              <span class="action-tag" id="actionTag-0"></span>
+            </div>
+
+            <!-- Human Dropped & Eaten Pairs Display -->
+            <div class="card-zone">
+              <div class="pairs-tray human-tray" id="pairsTray-0" data-empty-label="គូ (ចុះ/ស៊ី): ០"></div>
+              <div class="open-slot" id="openSlot-0" data-empty-label="បៀរបើក"></div>
+            </div>
+          </div>
+
+          <!-- Human Hand + Action Buttons -->
+          <div class="human-row">
+            <div class="human-hand" id="humanHand"></div>
+
+            <div class="action-panel">
+              <button class="btn-game btn-pair d-none" id="btnDropSelectedPair" onclick="humanDropSelectedPair()" data-i18n="btnDropSelectedPair">
+                ចុះគូដែលរើស
+              </button>
+              <button class="btn-game btn-pair d-none" id="btnDropAllPairs" onclick="humanDropAllPairs()" data-i18n="btnDropAllPairs">
+                ចុះគូទាំងអស់
+              </button>
+              <button class="btn-game btn-pair d-none" id="btnDiscardOne" onclick="humanConfirmDiscardOne()" data-i18n="btnDiscardOne">
+                ចុះ ១ សន្លឹក
+              </button>
+              <button class="btn-game btn-eat" id="btnEat" onclick="humanClickEat()" disabled>
+                ✓ ស៊ី
+              </button>
+              <button class="btn-game btn-pass" id="btnPass" onclick="humanClickPass()" disabled>
+                ✕ មិនស៊ី
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round result panel (non-blocking: table & revealed cards stay visible) -->
+      <div class="result-panel d-none" id="resultPanel">
+        <div class="result-head">
+          <span class="result-trophy">🏆</span>
+          <span class="fw-bold text-warning" id="winnerTitle"></span>
+          <button type="button" class="result-toggle" id="resultToggle" onclick="toggleResultPanel()" title="−">▾</button>
+        </div>
+        <div class="result-body" id="resultBody">
+          <div class="small opacity-90 mb-1" id="winnerReason"></div>
+          <div class="fw-bold mb-1" id="moneyResult"></div>
+          <div class="badge bg-warning text-dark px-3 py-1 mb-2" id="nextDealerNote"></div>
+        </div>
+        <div class="d-flex justify-content-center gap-2">
+          <button class="btn btn-warning fw-bold btn-sm px-3" id="btnNextRound" onclick="startNextRound()" data-i18n="btnNextRound">លេងក្ដារបន្ទាប់</button>
+          <span class="small opacity-75 align-self-center d-none" id="resultWaitNote" data-i18n="resultWaitHost">រង់ចាំម្ចាស់ Lobby...</span>
+          <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#menuModal" data-i18n="btnMenuShort">ម៉ឺនុយ</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MENU MODAL -->
+  <div class="modal fade" id="menuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content khmer-modal">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-warning" data-i18n="menuTitle">☰ ម៉ឺនុយហ្គេមស៊ីគូខ្មែរ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label fw-semibold mb-2" data-i18n="selectPlayersLabel">ជ្រើសរើសចំនួនអ្នកលេង (២ ដល់ ៦ នាក់)៖</label>
+          <div class="d-flex justify-content-between gap-2 mb-4" id="playerCountSelector">
+            <button type="button" class="player-count-btn" data-count="2">2</button>
+            <button type="button" class="player-count-btn" data-count="3">3</button>
+            <button type="button" class="player-count-btn active" data-count="4">4</button>
+            <button type="button" class="player-count-btn" data-count="5">5</button>
+            <button type="button" class="player-count-btn" data-count="6">6</button>
+          </div>
+
+          <div class="p-3 rounded-3 bg-black bg-opacity-25 border border-warning border-opacity-25 mb-3">
+            <div class="small text-warning fw-semibold mb-1" data-i18n="scoreboardTitle">តារាងពិន្ទុឈ្នះ (អ្នកឈ្នះធ្វើមេ)៖</div>
+            <div id="scoreboardList" class="small"></div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button class="btn btn-warning fw-bold py-2" onclick="startNewMatchFromMenu()" data-i18n="btnNewGame">
+              🃏 ចាប់ផ្ដើមលេងក្ដារថ្មី (New Game)
+            </button>
+            <button class="btn btn-outline-light btn-sm" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#settingModal" data-i18n="btnOpenSettings">
+              ⚙ កំណត់ច្បាប់លេង & ភាសា (Settings)
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="goToStartScreen()" data-i18n="btnHome">🏠 ត្រឡប់ទៅទំព័រដើម</button>
+            <button class="btn btn-outline-info btn-sm" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#rulesModal" data-i18n="btnOpenRules">
+              📖 អានរបៀបលេងស៊ីគូខ្មែរ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTING MODAL -->
+  <div class="modal fade" id="settingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content khmer-modal">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-warning" data-i18n="settingTitle">⚙ កំណត់លក្ខណលេង & ភាសា (Settings)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelUsername">👤 ឈ្មោះអ្នកលេង (Username)៖</label>
+            <input type="text" class="form-control bg-dark text-light border-warning border-opacity-50" id="setUsername" maxlength="14" autocomplete="off" />
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelBet">💰 កំណត់ទឹកប្រាក់លេង (ភ្នាល់ក្នុងមួយក្ដារ)៖</label>
+            <select class="form-select bg-dark text-light border-warning border-opacity-50" id="setBet"></select>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelCardBack">🎴 ជ្រើសរើសក្រោយសន្លឹកបៀរ</label>
+            <div class="picker-row" id="backPicker"></div>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelCardFace">🃏 ជ្រើសរើសមុខសន្លឹកបៀរ</label>
+            <div class="picker-row" id="facePicker"></div>
+            <div class="card-preview mt-2" id="cardPreview"></div>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelLanguage">១. ភាសា (Language)៖</label>
+            <select class="form-select bg-dark text-light border-warning border-opacity-50" id="setLanguage">
+              <option value="km">ភាសាខ្មែរ (Khmer)</option>
+              <option value="en">English (អង់គ្លេស)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelWinMode">២. លក្ខខណ្ឌឈ្នះ៖</label>
+            <select class="form-select bg-dark text-light border-warning border-opacity-50" id="setWinMode">
+              <option value="one_card_priority" data-i18n="optWinPriority">សល់ ១ សន្លឹកមុនមានសិទ្ធិស៊ីឈ្នះមុន (Priority)</option>
+              <option value="first_one_card" data-i18n="optWinFirstOne">អ្នកសល់ ១ សន្លឹកមុនឈ្នះភ្លាម (លេងលឿន)</option>
+              <option value="classic_zero" data-i18n="optWinClassic">ស៊ីអស់ដៃ ០ សន្លឹកតាមលំដាប់វេន (Classic)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelPairRule">៣. របៀបផ្គូផ្គងគូ (Pair Rule)៖</label>
+            <select class="form-select bg-dark text-light border-warning border-opacity-50" id="setPairRule">
+              <option value="rank" data-i18n="optPairRank">គូលេខដូចគ្នា (ឧ. 7♠ + 7♥)</option>
+              <option value="rankColor" data-i18n="optPairRankColor">គូលេខ និងពណ៌ដូចគ្នា (ក្រហម/ខ្មៅ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold text-warning small" data-i18n="labelBotSpeed">៤. ល្បឿន AI៖</label>
+            <select class="form-select bg-dark text-light border-warning border-opacity-50" id="setBotSpeed">
+              <option value="2200" data-i18n="optSpeedNormal">ធម្មតា (ងាយតាមដាន)</option>
+              <option value="1500" data-i18n="optSpeedFast">លឿន</option>
+              <option value="3200" data-i18n="optSpeedSlow">យឺត</option>
+            </select>
+          </div>
+
+          <div class="form-check form-switch mt-1">
+            <input class="form-check-input" type="checkbox" id="setSound" checked />
+            <label class="form-check-label" for="setSound" data-i18n="labelSound">បើកសំឡេងបែបផែន (Sound Effects)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-warning fw-bold w-100" onclick="applySettings()" data-bs-dismiss="modal" data-i18n="btnSaveSettings">
+            រក្សាទុកការកំណត់
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div class="modal fade" id="rulesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content khmer-modal">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-warning" data-i18n="rulesTitle">📖 របៀបលេង និងច្បាប់បៀរស៊ីគូខ្មែរ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small lh-lg" id="rulesBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT PANEL (messages + stickers + quick phrases) -->
+  <div class="chat-panel d-none" id="chatPanel">
+    <div class="chat-head"><span data-i18n="chatTitle">💬 ជជែក និងស្ទីកគ័រ</span><button type="button" onclick="chatToggle()" aria-label="Close">✕</button></div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="chat-tabs">
+      <button type="button" class="chat-tab active" id="tabStickers" onclick="chatSwitchTab('stickers')" data-i18n="chatTabStickers">😀 ស្ទីកគ័រ</button>
+      <button type="button" class="chat-tab" id="tabPhrases" onclick="chatSwitchTab('phrases')" data-i18n="chatTabPhrases">💬 ពាក្យរហ័ស</button>
+    </div>
+    <div class="chat-picker">
+      <div class="stk-grid" id="chatStickers"></div>
+      <div class="phrase-list d-none" id="chatPhrases"></div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" class="form-control form-control-sm bg-dark text-light border-warning border-opacity-50" maxlength="120" autocomplete="off" />
+      <button class="btn btn-warning btn-sm fw-bold" onclick="chatSendText()" data-i18n="chatSendBtn">ផ្ញើ</button>
+    </div>
+  </div>
+
+  <!-- LOBBY MODAL (online play) -->
+  <div class="modal fade" id="lobbyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content khmer-modal">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-warning" data-i18n="lobbyTitle">🌐 លេង Online (Lobby)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <div id="lobbyMsg" class="small mb-2" style="min-height: 1.3em;"></div>
+
+          <div id="lobbyChoose">
+            <button class="btn btn-success fw-bold w-100 mb-2" onclick="netQuickMatch()" data-i18n="lobbyQuick">🔍 ស្វែងរកអ្នកលេង (Quick Match)</button>
+            <button class="btn btn-warning fw-bold w-100 mb-3" onclick="netCreateLobby()" data-i18n="lobbyCreate">➕ បង្កើត Lobby ថ្មី</button>
+            <div class="small text-warning mb-1" data-i18n="lobbyJoinLabel">ឬ បញ្ចូល Lobby ID របស់មិត្ត៖</div>
+            <div class="input-group">
+              <input type="text" id="lobbyJoinInput" class="form-control bg-dark text-light border-warning border-opacity-50 text-uppercase" maxlength="10" placeholder="ABC123" autocomplete="off" />
+              <button class="btn btn-outline-warning fw-bold" onclick="netSearchLobby()" data-i18n="lobbySearchBtn">🔍 ស្វែងរក</button>
+            </div>
+          </div>
+
+          <div id="lobbyFound" class="d-none">
+            <div class="lobby-found">
+              <div class="fw-bold text-success mb-1" data-i18n="lobbyFoundTitle">✅ រកឃើញ Lobby!</div>
+              <div class="lobby-id" id="lobbyIdTextFound">------</div>
+              <div class="small" id="lobbyFoundInfo"></div>
+            </div>
+            <button class="btn btn-warning fw-bold w-100 mb-2" onclick="netConfirmJoin()" data-i18n="lobbyJoinNow">🃏 ចូលលេង</button>
+            <button class="btn btn-outline-light btn-sm" onclick="netCancelFound()" data-i18n="lobbyCancel">បោះបង់</button>
+          </div>
+
+          <div id="lobbyHost" class="d-none">
+            <div class="small opacity-75" data-i18n="lobbyIdLabel">Lobby ID របស់អ្នក៖</div>
+            <div class="lobby-id" id="lobbyIdText">------</div>
+            <button class="btn btn-sm btn-outline-info mb-3" id="btnCopyLobby" onclick="netCopyLobbyId()" data-i18n="lobbyCopy">📋 ចម្លង</button>
+
+            <div class="small text-warning mb-1" data-i18n="lobbyPlayers">អ្នកលេងក្នុង Lobby៖</div>
+            <div class="lobby-list" id="lobbyListHost"></div>
+            <button class="btn btn-sm btn-outline-success btn-mic mb-3" onclick="voiceToggleMic()">🎤</button>
+
+            <div class="small text-warning mb-1" data-i18n="selectPlayersLabel">ចំនួនអ្នកលេង</div>
+            <div class="d-flex justify-content-center gap-2 mb-1" id="lobbyCountSel">
+              <button type="button" class="player-count-btn" data-count="2">2</button>
+              <button type="button" class="player-count-btn" data-count="3">3</button>
+              <button type="button" class="player-count-btn active" data-count="4">4</button>
+              <button type="button" class="player-count-btn" data-count="5">5</button>
+              <button type="button" class="player-count-btn" data-count="6">6</button>
+            </div>
+            <div class="small opacity-75 mb-3" id="lobbySeatHint"></div>
+
+            <button class="btn btn-warning fw-bold w-100 mb-2" onclick="netHostStart()" data-i18n="lobbyStart">🃏 ចាប់ផ្ដើមលេង</button>
+            <button class="btn btn-outline-light btn-sm" onclick="netCloseLobby()" data-i18n="lobbyClose">បិទ Lobby</button>
+          </div>
+
+          <div id="lobbyGuest" class="d-none">
+            <div class="small opacity-75" data-i18n="lobbyIdLabelJoined">អ្នកបានចូល Lobby៖</div>
+            <div class="lobby-id" id="lobbyIdTextGuest">------</div>
+            <div class="small text-warning mb-1" data-i18n="lobbyPlayers">អ្នកលេងក្នុង Lobby៖</div>
+            <div class="lobby-list" id="lobbyListGuest"></div>
+            <button class="btn btn-sm btn-outline-success btn-mic mb-3" onclick="voiceToggleMic()">🎤</button>
+            <div class="small opacity-75 mb-3" data-i18n="lobbyWaitHost">កំពុងរង់ចាំម្ចាស់ Lobby ចាប់ផ្ដើម...</div>
+            <button class="btn btn-outline-light btn-sm" onclick="netCloseLobby()" data-i18n="lobbyLeave">ចាកចេញ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPIN MODAL -->
+  <div class="modal fade" id="spinModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content khmer-modal text-center">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-warning" data-i18n="spinTitle">🎡 វង់ Spin ប្រចាំថ្ងៃ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="small opacity-75 mb-1" data-i18n="spinHint">បង្វិលបានមួយដងក្នុងមួយថ្ងៃ</div>
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel"></div>
+            <div class="wheel-hub"></div>
+          </div>
+          <div class="fw-bold mb-2" id="spinResult" style="min-height: 1.6em;"></div>
+          <button class="btn btn-warning fw-bold px-4" id="btnSpin" onclick="doSpin()">បង្វិល!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PeerJS (WebRTC peer-to-peer, used for Online lobby play) -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // =========================================================
+    // I18N DICTIONARY (KHMER & ENGLISH)
+    // =========================================================
+    const I18N = {
+      km: {
+        docTitle: 'បៀរស៊ីគូខ្មែរ',
+        langQuickText: 'ខ្មែរ',
+        brandTitle: '♠ ♥ ស៊ីគូខ្មែរ ♣ ♦',
+        roundBadge: (r) => `ក្ដារទី ${r}`,
+        rotateTitle: 'សូមបង្វែរទូរសព្ទមកទម្រង់ផ្តេក',
+        rotateDesc: 'ដើម្បីមើលឃើញសន្លឹកបៀរគូ ចុះ និងស៊ីនៅមុខអ្នកលេងគ្រប់គ្នាបានច្បាស់ល្អ។',
+        rotateContinue: 'បន្តលេងទាំងទម្រង់នេះ',
+        btnRules: 'របៀបលេង',
+        btnSetting: 'កំណត់',
+        btnMenu: 'ម៉ឺនុយ',
+        deckLabel: 'គំនរបៀរ',
+        openSlotEmpty: 'បៀរបើក',
+        pairsEmpty: 'គូ (ចុះ/ស៊ី): ០',
+        dealerBadge: 'មេ',
+        dealerSixBadge: 'មេ (៦សន្លឹក)',
+        oneLeftBadge: 'សល់ ១ សន្លឹក! (ដល់)',
+        humanName: 'អ្នក',
+        botNames: ['សុខា', 'ដារ៉ា', 'បុប្ផា', 'វិសាល', 'កញ្ញា'],
+        tagEat: 'ស៊ី',
+        tagDrop: 'ចុះ',
+        btnDropSelectedPair: 'ចុះគូដែលរើស',
+        btnDropAllPairs: 'ចុះគូទាំងអស់',
+        btnDiscardOne: 'ចុះ ១ សន្លឹក',
+        btnEat: '✓ ស៊ី',
+        btnEatPriority: '⚡ ស៊ីឈ្នះមុន!',
+        btnPass: '✕ មិនស៊ី',
+        btnPassFlip: '✕ មិនស៊ី (បើកបៀរ)',
+        menuTitle: '☰ ម៉ឺនុយហ្គេមស៊ីគូខ្មែរ',
+        selectPlayersLabel: 'ជ្រើសរើសចំនួនអ្នកលេង (២ ដល់ ៦ នាក់)៖',
+        scoreboardTitle: 'តារាងពិន្ទុឈ្នះ (អ្នកឈ្នះធ្វើមេ)៖',
+        winsUnit: (w) => `${w} ក្ដារ`,
+        btnNewGame: '🃏 ចាប់ផ្ដើមលេងក្ដារថ្មី',
+        btnOpenSettings: '⚙ កំណត់ច្បាប់លេង និងភាសា',
+        btnOpenRules: '📖 អានរបៀបលេងស៊ីគូខ្មែរ',
+        settingTitle: '⚙ កំណត់ការលេង និងភាសា',
+        labelLanguage: '១. ភាសា៖',
+        labelWinMode: '២. លក្ខខណ្ឌឈ្នះ៖',
+        optWinPriority: 'សល់ ១ សន្លឹកមុនមានសិទ្ធិស៊ីឈ្នះមុន',
+        optWinFirstOne: 'អ្នកសល់ ១ សន្លឹកមុនឈ្នះភ្លាម (លេងលឿន)',
+        optWinClassic: 'ស៊ីអស់ដៃ ០ សន្លឹកតាមលំដាប់វេន',
+        labelPairRule: '៣. របៀបផ្គូផ្គងគូ៖',
+        optPairRank: 'គូលេខដូចគ្នា (ឧ. 7♠ + 7♥)',
+        optPairRankColor: 'គូលេខ និងពណ៌ដូចគ្នា (ក្រហម/ខ្មៅ)',
+        labelBotSpeed: '៤. ល្បឿន AI៖',
+        optSpeedNormal: 'ធម្មតា (ងាយតាមដាន)',
+        optSpeedFast: 'លឿន',
+        optSpeedSlow: 'យឺត',
+        labelSound: 'បើកសំឡេងបែបផែន',
+        btnSaveSettings: 'រក្សាទុកការកំណត់',
+        btnSpinTop: 'បង្វិល',
+        labelUsername: '👤 ឈ្មោះអ្នកលេង៖',
+        usernamePlaceholder: 'បញ្ចូលឈ្មោះរបស់អ្នក',
+        btnOnline: '🌐 លេងអនឡាញជាមួយមិត្ត',
+        lobbyTitle: '🌐 លេងអនឡាញ',
+        lobbyCreate: '➕ បង្កើតបន្ទប់ថ្មី',
+        lobbyJoinLabel: 'ឬ បញ្ចូលលេខបន្ទប់ (ID) របស់មិត្ត៖',
+        lobbyJoinBtn: 'ចូលបន្ទប់',
+        lobbyIdLabel: 'លេខបន្ទប់របស់អ្នក (ផ្ញើឲ្យមិត្ត)៖',
+        lobbyIdLabelJoined: 'អ្នកបានចូលបន្ទប់លេខ៖',
+        lobbyCopy: '📋 ចម្លង',
+        lobbyCopied: '✓ បានចម្លង!',
+        lobbyPlayers: 'អ្នកលេងក្នុងបន្ទប់៖',
+        lobbyHostHint: (n, h) => `កៅអីសរុប ${n} • មនុស្ស ${h} • កៅអីទំនេរជំនួសដោយរូបយន្ត`,
+        lobbyStart: '🃏 ចាប់ផ្ដើមលេង',
+        lobbyClose: 'បិទបន្ទប់',
+        lobbyLeave: 'ចាកចេញ',
+        lobbyWaitHost: 'កំពុងរង់ចាំម្ចាស់បន្ទប់ចាប់ផ្ដើម...',
+        lobbyConnecting: 'កំពុងតភ្ជាប់...',
+        lobbyCreating: 'កំពុងបង្កើតបន្ទប់...',
+        lobbyErrNoPeer: 'មិនអាចភ្ជាប់ប្រព័ន្ធអនឡាញបានទេ — សូមពិនិត្យអ៊ីនធឺណិត',
+        lobbyErrNotFound: 'រកមិនឃើញបន្ទប់លេខនេះទេ',
+        lobbyErrFull: 'បន្ទប់ពេញហើយ',
+        lobbyErrStarted: 'ហ្គេមក្នុងបន្ទប់នេះបានចាប់ផ្ដើមហើយ',
+        lobbyErrEmptyId: 'សូមបញ្ចូលលេខបន្ទប់',
+        lobbyErrGeneric: (c) => `កំហុសបណ្ដាញ៖ ${c}`,
+        lobbyHostLeft: 'ម្ចាស់បន្ទប់បានចាកចេញ',
+        lobbyHostTag: 'ម្ចាស់',
+        lobbyBotRow: (n) => `🤖 រូបយន្ត × ${n}`,
+        netPlayerLeft: (name) => `${name} បានចាកចេញ — រូបយន្តជំនួស`,
+        resultWaitHost: 'រង់ចាំម្ចាស់បន្ទប់ចាប់ផ្ដើមក្ដារបន្ទាប់...',
+        stWaitOthers: 'កំពុងរង់ចាំអ្នកលេងផ្សេងចុះគូ...',
+        spinOnlineBlocked: 'មិនអាចបង្វិលពេលកំពុងលេងអនឡាញ',
+        hostOnly: 'ម្ចាស់បន្ទប់ប៉ុណ្ណោះដែលអាចចាប់ផ្ដើមហ្គេមថ្មី',
+        lobbyQuick: '🔍 ស្វែងរកអ្នកលេង',
+        lobbySearchBtn: '🔍 ស្វែងរក',
+        lobbySearching: 'កំពុងស្វែងរក...',
+        lobbyQuickSearching: 'កំពុងស្វែងរកអ្នកលេងផ្សេង...',
+        lobbyQuickCreated: 'មិនទាន់មានអ្នកលេង — អ្នកបានបើកបន្ទប់ថ្មី សូមរង់ចាំអ្នកលេងស្វែងរកឃើញអ្នក',
+        lobbyFoundTitle: '✅ រកឃើញគ្នាហើយ!',
+        lobbyFoundInfo: (host, n, max) => `ម្ចាស់៖ ${host} • អ្នកលេង ${n}/${max}`,
+        lobbyJoinNow: '🃏 ចូលលេង',
+        lobbyCancel: 'បោះបង់',
+        voiceMicOn: '🎤 បើកមីក',
+        voiceMicOff: '🎤 បិទមីក',
+        voiceMicDenied: 'មិនអាចប្រើមីក្រូហ្វូនបានទេ (សូមអនុញ្ញាត ហើយបើកតាមតំណសុវត្ថិភាព https ឬ localhost)',
+        voiceMicStarted: '🎤 មីករបស់អ្នកបើកហើយ',
+        voiceMicStopped: '🎤 មីករបស់អ្នកបិទហើយ',
+        chatTitle: '💬 ជជែក និងស្ទីកគ័រ',
+        chatPlaceholder: 'សរសេរសារ...',
+        chatSendBtn: 'ផ្ញើ',
+        chatTabStickers: '😀 ស្ទីកគ័រ',
+        chatTabPhrases: '💬 ពាក្យរហ័ស',
+        chatEmpty: 'មិនទាន់មានសារ — ចាប់ផ្ដើមជជែកជាមួយមិត្តទៅ!',
+        labelCardBack: '🎴 ជ្រើសរើសក្រោយសន្លឹកបៀរ',
+        labelCardFace: '🃏 ជ្រើសរើសមុខសន្លឹកបៀរ',
+        cardBackNames: { ruby: 'ទទឹម', sapphire: 'ត្បូងកណ្ដៀរ', emerald: 'ត្បូងមរកត', royal: 'ស្ដេច', onyx: 'ខ្មៅអូនីក', sunset: 'ថ្ងៃលិច' },
+        cardFaceNames: { classic: 'ស្ដង់ដារ', ivory: 'ពណ៌ក្រែម', night: 'ពេលយប់', gold: 'មាសរាជ' },
+        tipMic: 'មីក្រូហ្វូន',
+        tipSpeaker: 'សំឡេងអ្នកដទៃ',
+        tipChat: 'ជជែក',
+        tipSpin: 'បង្វិល',
+        tipLang: 'ប្ដូរភាសា',
+        tagShowEat: '✓ ស៊ី',
+        handEmpty: '០ សន្លឹក',
+        stDealing: 'កំពុងចែកបៀរ...',
+        startPrompt: 'កំណត់ជម្រើសរបស់អ្នក រួចចុចចាប់ផ្ដើមលេង',
+        btnStartGame: '🃏 ចាប់ផ្ដើមលេង & ចែកបៀរ',
+        btnHome: '🏠 ត្រឡប់ទៅទំព័រដើម',
+        startSummary: (name, bet, bal) => `👤 ${name} • 💰 ${bal} • ភ្នាល់ ${bet}`,
+        tagShowPass: '✕ មិនស៊ី',
+        labelBet: '💰 កំណត់ទឹកប្រាក់លេង (ភ្នាល់ក្នុងមួយក្ដារ)៖',
+        spinTitle: '🎡 វង់បង្វិលប្រចាំថ្ងៃ',
+        spinHint: 'បង្វិលបានមួយដងក្នុងមួយថ្ងៃ',
+        spinBtn: 'បង្វិល!',
+        spinBtnDone: 'បង្វិលរួចហើយថ្ងៃនេះ',
+        spinning: 'កំពុងបង្វិល...',
+        spinReady: 'អ្នកអាចបង្វិលបានថ្ងៃនេះ!',
+        spinDone: 'អ្នកបានបង្វិលថ្ងៃនេះរួចហើយ — សូមត្រឡប់មកវិញថ្ងៃស្អែក។',
+        spinWon: (a) => `🎉 អ្នកទទួលបាន ${a}!`,
+        moneyWon: (a) => `💰 អ្នកឈ្នះ +${a}`,
+        moneyLost: (a) => `💸 អ្នកចាញ់ −${a}`,
+        moneyNone: 'គ្មានការប្ដូរទឹកប្រាក់ក្នុងក្ដារនេះ',
+        betBadge: (a) => `ភ្នាល់ ${a}`,
+        rulesTitle: '📖 របៀបលេង និងច្បាប់បៀរស៊ីគូខ្មែរ',
+        rulesHtml: `
+          <ul class="mb-0">
+            <li><strong>ចំនួនអ្នកលេង៖</strong> លេងបានពី ២ ដល់ ៦ នាក់ ដោយប្រើបៀរ ៥២ សន្លឹក។</li>
+            <li><strong>ការចែកបៀរ៖</strong> <strong>មេ</strong> មាន ៦ សន្លឹក និង <strong>កូន</strong> ម្នាក់ៗមាន ៥ សន្លឹក លេងបញ្ច្រាស់ទ្រនិចនាឡិកា។</li>
+            <li><strong>បង្ហាញបៀរគូ ចុះ និងស៊ី៖</strong> គូដែលចុះដំបូង និងគូដែលស៊ីបាន ត្រូវបង្ហាញផ្ងារនៅមុខអ្នកលេងរៀងៗខ្លួន។</li>
+            <li><strong>ពេលស៊ីបៀរហើយ៖</strong> អ្នកដែលស៊ីរួចត្រូវចុះ ១ សន្លឹកនៅមុខខ្លួនឯង ហើយអ្នកបន្ទាប់មានសិទ្ធិស៊ីមុនគេ។ បើគ្មានអ្នកណាស៊ីទេ អ្នកបន្ទាប់នឹងបើកបៀរពីគំនរ។</li>
+            <li><strong>សិទ្ធិស៊ីបៀរដែលមេចុះ ឬបៀរបើក៖</strong> ពេលមេចុះ ឬបើកបៀរ អ្នកបើក (អ្នកដែលបៀរនោះនៅមុខ) មានសិទ្ធិស៊ីមុនគេ។ បើគ្មានបៀរស៊ី អ្នកខាងលើដៃ (អ្នកបន្ទាប់) មានសិទ្ធិស៊ីបន្ត បើគ្មានទៀត ទៅអ្នកបន្ទាប់ទៀតតាមលំដាប់។ <strong>ស៊ីបានតែម្នាក់ប៉ុណ្ណោះ</strong>។</li>
+            <li><strong>សល់ ១ សន្លឹកមុនមានសិទ្ធិឈ្នះមុន៖</strong> អ្នកដែលសល់ ១ សន្លឹកមុនគេ («ដល់») មានសិទ្ធិស៊ីផ្ដាច់យកឈ្នះមុនគេ។</li>
+            <li><strong>អ្នកណាឈ្នះ អ្នកនោះធ្វើមេ៖</strong> អ្នកឈ្នះក្ដារនេះ នឹងឡើងធ្វើជា <strong>មេ (៦ សន្លឹក)</strong> នៅក្ដារបន្ទាប់!</li>
+            <li><strong>ទឹកប្រាក់៖</strong> ចាប់ផ្ដើមមាន ១០០,០០០៛។ អ្នកចាញ់បង់ទឹកប្រាក់ភ្នាល់ (កំណត់ក្នុងការកំណត់) ឲ្យអ្នកឈ្នះ។ ថ្ងៃមួយបង្វិលវង់ 🎡 បានម្ដង ដើម្បីទទួលបាន ២០,០០០៛ ដល់ ៥០០,០០០៛។</li>
+          </ul>
+        `,
+        btnNextRound: 'លេងក្ដារបន្ទាប់',
+        btnMenuShort: 'ម៉ឺនុយ',
+        badgeWinPriority: 'សល់ ១ សន្លឹកមានសិទ្ធិឈ្នះមុន',
+        badgeWinFirstOne: 'សល់ ១ សន្លឹកមុនឈ្នះភ្លាម',
+        badgeWinClassic: 'ស៊ីអស់ដៃ ០ សន្លឹក',
+        badgePairRank: 'គូលេខដូចគ្នា',
+        badgePairRankColor: 'គូលេខ + ពណ៌ដូចគ្នា',
+        srcDealer: 'មេចុះ',
+        srcOpened: 'បៀរបើក',
+        srcYouOpened: 'អ្នកបើក',
+        srcBotOpened: (name) => `${name} បើក`,
+        srcDrop: (name) => `${name} ចុះ`,
+        // Dynamic Status Texts
+        stStartDrop: (dealer) => `${dealer} ជាមេ (៦សន្លឹក) — សូមចុះបៀរណាដែលមានគូ!`,
+        stNotPair: 'បៀរទាំង ២ សន្លឹកនេះមិនត្រូវគូគ្នាទេ!',
+        stMustDropPairs: 'សូមចុះបៀរណាដែលមានគូក្នុងដៃអ្នកជាមុនសិន!',
+        stHumanDealerDiscard: 'អ្នកជាមេ! សូមជ្រើសរើសបៀរ ១ សន្លឹកក្នុងដៃដើម្បីចុះបើកក្ដារ',
+        stBotDealerDiscard: (dealer) => `មេ (${dealer}) កំពុងជ្រើសរើសបៀរ ១ សន្លឹកចុះបើកក្ដារ...`,
+        stDealerOpened: (card) => `មេចុះ ១ សន្លឹក [${card}]`,
+        stPlayerDiscardedTo: (name, card) => `${name} ចុះ [${card}] នៅមុខខ្លួន`,
+        stHumanPriorityWin: (card) => `⚡ អ្នកសល់ ១ សន្លឹក (មានសិទ្ធិឈ្នះមុន)! ចុច «ស៊ីឈ្នះមុន!» លើ [${card}]`,
+        stBotPriorityWin: (name, card) => `⚡ ${name} សល់ ១ សន្លឹកមុន មានសិទ្ធិស៊ីផ្ដាច់ [${card}]!`,
+        stSkippedPrefix: 'អ្នកមុខគ្មានគូ — ',
+        stHumanClaim: (prefix, card, src) => `${prefix}អ្នកមានគូស៊ី [${card}] (${src}) — ចុច «ស៊ី» ឬ «មិនស៊ី»`,
+        stBotClaim: (prefix, name, card) => `${prefix}${name} មានគូ [${card}] មានសិទ្ធិស៊ី!`,
+        stNoMatchHumanFlip: (card) => `គ្មានអ្នកណាមានគូស៊ី [${card}] ទេ — វេនអ្នកបើកបៀរមុខខ្លួន!`,
+        stNoMatchBotFlip: (card, name) => `គ្មានអ្នកណាមានគូស៊ី [${card}] ទេ — បើកមុខ ${name}...`,
+        stHumanEatDiscard: (card, nextName) => `ស៊ី [${card}] បានសម្រេច! សូមរើស ១ សន្លឹកចុះនៅមុខខ្លួនឯង`,
+        stBotEatDiscard: (name, card, nextName) => `${name} ស៊ី [${card}]! កំពុងចុះ ១ សន្លឹកនៅមុខខ្លួនឯង...`,
+        stDeckRecycled: 'គំនរបៀរអស់ — សាប់បៀរបើកចាស់ៗឡើងវិញ!',
+        stPlayerFlipped: (name, card) => `${name} បើកបៀរមុខខ្លួនបាន [${card}]`,
+        stHumanFlippedMatch: (card) => `អ្នកបើកបាន [${card}] — ត្រូវគូក្នុងដៃ! ចុច «ស៊ី» ឬ «មិនស៊ី»`,
+        stHumanFlippedNoMatch: (card) => `អ្នកបើកបាន [${card}] — គ្មានគូទេ សូមចុច «មិនស៊ី»`,
+        // Winner Texts
+        winTitle: (name) => `🏆 ${name} ឈ្នះក្ដារនេះ!`,
+        winNextDealer: (name) => `👑 ក្ដារបន្ទាប់៖ ${name} នឹងធ្វើជា មេ (៦ សន្លឹក)`,
+        winReasonDealer3Pairs: (name) => `${name} ចុះគូទាំង ៦ សន្លឹកអស់ដៃ (៣ គូស្ងួត) ឈ្នះភ្លាម!`,
+        winReasonFirstOne: (name) => `${name} នៅសល់ ១ សន្លឹកមុនគេ ឈ្នះភ្លាម!`,
+        winReasonPriorityEat: (name, card) => `${name} សល់ ១ សន្លឹកមុន ហើយបានស៊ីផ្ដាច់ [${card}] ឈ្នះមុនគេ!`,
+        winReasonEmptyHand: (name, card) => `${name} ស៊ីបៀរ [${card}] អស់បៀរពីដៃ (០ សន្លឹក) ឈ្នះ!`,
+        drawTitle: '🤝 ក្ដារនេះស្មើគ្នា!',
+        drawReason: 'សន្លឹកបៀរក្នុងគំនរ និងលើតុត្រូវបានប្រើប្រាស់អស់ហើយ។',
+        drawNextDealer: (name) => `👑 ក្ដារបន្ទាប់៖ ${name} បន្តធ្វើមេ`,
+        drawStatus: '🤝 អស់បៀរក្នុងគំនរ — ស្មើគ្នា!'
+      },
+      en: {
+        docTitle: 'Khmer Sikou - Traditional Card Game',
+        langQuickText: 'EN',
+        brandTitle: '♠ ♥ Khmer Sikou ♣ ♦',
+        roundBadge: (r) => `Round ${r}`,
+        rotateTitle: 'Please Rotate to Landscape',
+        rotateDesc: 'Landscape view gives the best layout to see all open cards and pairs clearly.',
+        rotateContinue: 'Continue in Portrait',
+        btnRules: 'Rules',
+        btnSetting: 'Settings',
+        btnMenu: 'Menu',
+        deckLabel: 'Deck',
+        openSlotEmpty: 'Open',
+        pairsEmpty: 'Pairs: 0',
+        dealerBadge: 'Dealer',
+        dealerSixBadge: 'Dealer (6 cards)',
+        oneLeftBadge: '1 Card Left!',
+        humanName: 'You',
+        botNames: ['Sokha', 'Dara', 'Bopha', 'Visal', 'Kanya'],
+        tagEat: 'Eat',
+        tagDrop: 'Drop',
+        btnDropSelectedPair: 'Drop Selected Pair',
+        btnDropAllPairs: 'Drop All Pairs',
+        btnDiscardOne: 'Drop 1 Card',
+        btnEat: '✓ Eat',
+        btnEatPriority: '⚡ Eat & Win First!',
+        btnPass: '✕ Pass',
+        btnPassFlip: '✕ Pass (Open Card)',
+        menuTitle: '☰ Khmer Sikou Menu',
+        selectPlayersLabel: 'Select Number of Players (2 to 6):',
+        scoreboardTitle: 'Scoreboard (Winner becomes Dealer):',
+        winsUnit: (w) => `${w} ${w === 1 ? 'win' : 'wins'}`,
+        btnNewGame: '🃏 Start New Game',
+        btnOpenSettings: '⚙ Game Rules & Language (Settings)',
+        btnOpenRules: '📖 How to Play Khmer Sikou',
+        settingTitle: '⚙ Settings & Language',
+        labelLanguage: '1. Language:',
+        labelWinMode: '2. Win Condition:',
+        optWinPriority: '1-Card Left Priority Win (Classic Khmer)',
+        optWinFirstOne: 'First to Reach 1 Card Wins Immediately',
+        optWinClassic: 'Empty Hand (0 Cards) in Turn Order',
+        labelPairRule: '3. Pair Matching Rule:',
+        optPairRank: 'Same Rank (e.g. 7♠ + 7♥)',
+        optPairRankColor: 'Same Rank & Same Color (Red / Black)',
+        labelBotSpeed: '4. AI Speed:',
+        optSpeedNormal: 'Normal',
+        optSpeedFast: 'Fast',
+        optSpeedSlow: 'Slow',
+        labelSound: 'Enable Sound Effects',
+        btnSaveSettings: 'Save Settings',
+        btnSpinTop: 'Spin',
+        labelUsername: '👤 Username:',
+        usernamePlaceholder: 'Enter your name',
+        btnOnline: '🌐 Play Online with Friends (Lobby ID)',
+        lobbyTitle: '🌐 Play Online (Lobby)',
+        lobbyCreate: '➕ Create New Lobby (Generate ID)',
+        lobbyJoinLabel: 'Or enter your friend\'s Lobby ID:',
+        lobbyJoinBtn: 'Join Lobby',
+        lobbyIdLabel: 'Your Lobby ID (share it with friends):',
+        lobbyIdLabelJoined: 'You joined Lobby:',
+        lobbyCopy: '📋 Copy',
+        lobbyCopied: '✓ Copied!',
+        lobbyPlayers: 'Players in Lobby:',
+        lobbyHostHint: (n, h) => `${n} seats total • ${h} human • empty seats are filled by bots`,
+        lobbyStart: '🃏 Start Game',
+        lobbyClose: 'Close Lobby',
+        lobbyLeave: 'Leave',
+        lobbyWaitHost: 'Waiting for the host to start...',
+        lobbyConnecting: 'Connecting...',
+        lobbyCreating: 'Creating lobby...',
+        lobbyErrNoPeer: 'Could not load PeerJS — please check your internet connection',
+        lobbyErrNotFound: 'Lobby ID not found',
+        lobbyErrFull: 'Lobby is full',
+        lobbyErrStarted: 'The game in this lobby has already started',
+        lobbyErrEmptyId: 'Please enter a Lobby ID',
+        lobbyErrGeneric: (c) => `Network error: ${c}`,
+        lobbyHostLeft: 'The host left the lobby',
+        lobbyHostTag: 'Host',
+        lobbyBotRow: (n) => `🤖 Bots × ${n}`,
+        netPlayerLeft: (name) => `${name} left — replaced by a bot`,
+        resultWaitHost: 'Waiting for the host to start the next round...',
+        stWaitOthers: 'Waiting for other players to drop their pairs...',
+        spinOnlineBlocked: 'Spin is unavailable during an Online game',
+        hostOnly: 'Only the host can start a new game',
+        lobbyQuick: '🔍 Find Players (Quick Match)',
+        lobbySearchBtn: '🔍 Search',
+        lobbySearching: 'Searching...',
+        lobbyQuickSearching: 'Looking for other players...',
+        lobbyQuickCreated: 'Nobody found — you opened a new room, wait for others to find you',
+        lobbyFoundTitle: '✅ Found each other!',
+        lobbyFoundInfo: (host, n, max) => `Host: ${host} • Players ${n}/${max}`,
+        lobbyJoinNow: '🃏 Join Game',
+        lobbyCancel: 'Cancel',
+        voiceMicOn: '🎤 Mic ON',
+        voiceMicOff: '🎤 Mic OFF',
+        voiceMicDenied: 'Cannot use the microphone (allow access and use HTTPS or localhost)',
+        voiceMicStarted: '🎤 Your mic is on',
+        voiceMicStopped: '🎤 Your mic is off',
+        chatTitle: '💬 Chat & Stickers',
+        chatPlaceholder: 'Type a message...',
+        chatSendBtn: 'Send',
+        chatTabStickers: '😀 Stickers',
+        chatTabPhrases: '💬 Quick phrases',
+        chatEmpty: 'No messages yet — say hi to your friends!',
+        labelCardBack: '🎴 Choose your card back',
+        labelCardFace: '🃏 Choose your card face',
+        cardBackNames: { ruby: 'Ruby', sapphire: 'Sapphire', emerald: 'Emerald', royal: 'Royal', onyx: 'Onyx', sunset: 'Sunset' },
+        cardFaceNames: { classic: 'Classic', ivory: 'Ivory', night: 'Night', gold: 'Royal Gold' },
+        tipMic: 'Microphone',
+        tipSpeaker: 'Hear others',
+        tipChat: 'Chat',
+        tipSpin: 'Spin',
+        tipLang: 'Switch language',
+        tagShowEat: '✓ Eat',
+        handEmpty: '0 cards',
+        stDealing: 'Dealing cards...',
+        startPrompt: 'Set your options, then press Start',
+        btnStartGame: '🃏 Start Game & Deal Cards',
+        btnHome: '🏠 Back to Start Screen',
+        startSummary: (name, bet, bal) => `👤 ${name} • 💰 ${bal} • Bet ${bet}`,
+        tagShowPass: '✕ No eat',
+        labelBet: '💰 Bet Amount (per round):',
+        spinTitle: '🎡 Daily Spin',
+        spinHint: 'One spin per day',
+        spinBtn: 'Spin!',
+        spinBtnDone: 'Already spun today',
+        spinning: 'Spinning...',
+        spinReady: 'You can spin today!',
+        spinDone: 'You already spun today — come back tomorrow.',
+        spinWon: (a) => `🎉 You won ${a}!`,
+        moneyWon: (a) => `💰 You won +${a}`,
+        moneyLost: (a) => `💸 You lost −${a}`,
+        moneyNone: 'No money exchanged this round',
+        betBadge: (a) => `Bet ${a}`,
+        rulesTitle: '📖 How to Play Khmer Sikou',
+        rulesHtml: `
+          <ul class="mb-0">
+            <li><strong>Players:</strong> 2 to 6 players using a standard 52-card deck, played counter-clockwise.</li>
+            <li><strong>Dealing:</strong> The <strong>Dealer</strong> receives <strong>6 cards</strong> and each other player receives <strong>5 cards</strong>.</li>
+            <li><strong>Initial Pairs & Visible Tray:</strong> Everyone drops pairs from their hand face-up in front of them. Both dropped and eaten pairs remain visible in front of each player.</li>
+            <li><strong>Dealer Opens:</strong> The Dealer drops 1 card face-up to begin the round.</li>
+            <li><strong>Right to Eat (ស៊ី):</strong> When a card is dropped or opened, the player it lies in front of has the first right to eat. If they have no match, the next player in order may eat, and so on. <strong>Only one player can eat it.</strong></li>
+            <li><strong>After Eating:</strong> The player who eats drops 1 card in front of themselves. The next player has first right to eat it; if nobody can, the next player opens 1 card from the center deck.</li>
+            <li><strong>1-Card Priority:</strong> The first player down to 1 card left has priority to eat a matching card and win first!</li>
+            <li><strong>Winner Becomes Dealer:</strong> The winner of each round becomes the <strong>Dealer (6 cards)</strong> in the next round.</li>
+            <li><strong>Money:</strong> You start with 100,000៛. Losers pay the bet amount (set in Settings) to the winner. Spin the 🎡 once a day to win 20,000៛ up to 500,000៛.</li>
+          </ul>
+        `,
+        btnNextRound: 'Next Round',
+        btnMenuShort: 'Menu',
+        badgeWinPriority: '1-Card Priority Win',
+        badgeWinFirstOne: 'First to 1 Card Wins',
+        badgeWinClassic: 'Empty Hand (0 Cards)',
+        badgePairRank: 'Same Rank',
+        badgePairRankColor: 'Same Rank & Color',
+        srcDealer: 'Dealer drop',
+        srcOpened: 'Open card',
+        srcYouOpened: 'You opened',
+        srcBotOpened: (name) => `${name} opened`,
+        srcDrop: (name) => `${name} dropped`,
+        // Dynamic Status Texts
+        stStartDrop: (dealer) => `${dealer} is Dealer (6 cards) — Drop all pairs in hand!`,
+        stNotPair: 'These 2 cards do not form a valid pair!',
+        stMustDropPairs: 'Please drop all pairs in your hand first!',
+        stHumanDealerDiscard: 'You are the Dealer! Select 1 card to drop and open the round',
+        stBotDealerDiscard: (dealer) => `Dealer (${dealer}) is choosing 1 card to open...`,
+        stDealerOpened: (card) => `Dealer dropped [${card}]`,
+        stPlayerDiscardedTo: (name, card) => `${name} dropped [${card}] in front of themselves`,
+        stHumanPriorityWin: (card) => `⚡ 1 Card Left Priority! Click «Eat & Win First!» on [${card}]`,
+        stBotPriorityWin: (name, card) => `⚡ ${name} has 1-Card Priority and wins on [${card}]!`,
+        stSkippedPrefix: 'Previous player had no match — ',
+        stHumanClaim: (prefix, card, src) => `${prefix}You can eat [${card}] (${src}) — Click Eat or Pass`,
+        stBotClaim: (prefix, name, card) => `${prefix}${name} has a pair for [${card}] and eats it!`,
+        stNoMatchHumanFlip: (card) => `Nobody matched [${card}] — Your turn to open a card from the deck!`,
+        stNoMatchBotFlip: (card, name) => `Nobody matched [${card}] — Opening in front of ${name}...`,
+        stHumanEatDiscard: (card, nextName) => `Ate [${card}]! Choose 1 card to drop in front of yourself`,
+        stBotEatDiscard: (name, card, nextName) => `${name} ate [${card}]! Dropping 1 card in front of themselves...`,
+        stDeckRecycled: 'Deck empty — Reshuffling old open cards!',
+        stPlayerFlipped: (name, card) => `${name} opened [${card}]`,
+        stHumanFlippedMatch: (card) => `You opened [${card}] — Match found! Click Eat or Pass`,
+        stHumanFlippedNoMatch: (card) => `You opened [${card}] — No match, click Pass`,
+        // Winner Texts
+        winTitle: (name) => `🏆 ${name} Wins This Round!`,
+        winNextDealer: (name) => `👑 Next Round: ${name} will be the Dealer (6 cards)`,
+        winReasonDealer3Pairs: (name) => `${name} dropped all 6 cards as 3 pairs and won instantly!`,
+        winReasonFirstOne: (name) => `${name} reached 1 card first and won!`,
+        winReasonPriorityEat: (name, card) => `${name} had 1-Card Priority and ate [${card}] to win first!`,
+        winReasonEmptyHand: (name, card) => `${name} ate [${card}] and emptied their hand (0 cards)!`,
+        drawTitle: '🤝 Round Draw!',
+        drawReason: 'No cards remain in the deck or on the table.',
+        drawNextDealer: (name) => `👑 Next Round: ${name} remains Dealer`,
+        drawStatus: '🤝 Deck empty — Round ended in a Draw!'
+      }
+    };
+
+    function t(key, ...args) {
+      const dict = I18N[settings.lang] || I18N.km;
+      const val = dict[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    // =========================================================
+    // GAME CONFIG & STATE
+    // =========================================================
+    const SUITS = [
+      { symbol: '♠', color: 'black' },
+      { symbol: '♥', color: 'red' },
+      { symbol: '♦', color: 'red' },
+      { symbol: '♣', color: 'black' }
+    ];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    const SEAT_LAYOUTS = {
+      2: ['seat-bottom', 'seat-top'],
+      3: ['seat-bottom', 'seat-right', 'seat-left'],
+      4: ['seat-bottom', 'seat-right', 'seat-top', 'seat-left'],
+      5: ['seat-bottom', 'seat-right', 'seat-top-right', 'seat-top-left', 'seat-left'],
+      6: ['seat-bottom', 'seat-right', 'seat-top-right', 'seat-top', 'seat-top-left', 'seat-left']
+    };
+
+    const START_MONEY = 100000;
+    const BET_OPTIONS = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
+    const WHEEL_PRIZES = [20000, 40000, 60000, 80000, 100000, 500000];
+    const WHEEL_WEIGHTS = [28, 24, 20, 14, 12, 2];
+    const wallet = { human: START_MONEY };
+    let wheelRot = 0;
+    let wheelSpinning = false;
+    let spunThisSession = false;
+
+    const settings = {
+      lang: 'km',
+      playerCount: 4,
+      winMode: 'one_card_priority',
+      pairRule: 'rank',
+      botSpeed: 2200,
+      sound: true,
+      username: '',
+      bet: 5000,
+      cardBack: 'ruby',
+      cardFace: 'classic'
+    };
+
+    try {
+      const savedLang = localStorage.getItem('sikou_lang');
+      if (savedLang === 'km' || savedLang === 'en') settings.lang = savedLang;
+      const savedName = localStorage.getItem('sikou_name');
+      if (savedName) settings.username = savedName;
+      const savedBet = parseInt(localStorage.getItem('sikou_bet'), 10);
+      if (BET_OPTIONS.includes(savedBet)) settings.bet = savedBet;
+      const sBack = localStorage.getItem('sikou_back');
+      if (sBack) settings.cardBack = sBack;
+      const sFace = localStorage.getItem('sikou_face');
+      if (sFace) settings.cardFace = sFace;
+      const savedWallet = parseInt(localStorage.getItem('sikou_wallet'), 10);
+      if (!isNaN(savedWallet)) wallet.human = Math.max(0, savedWallet);
+    } catch (e) {}
+
+    function formatMoney(n) {
+      return Number(n).toLocaleString('en-US') + '៛';
+    }
+    function saveWallet() {
+      try { localStorage.setItem('sikou_wallet', String(wallet.human)); } catch (e) {}
+    }
+
+    // ---------- Online (host-authoritative, PeerJS / WebRTC) ----------
+    const NET_PREFIX = 'sikoukh-';
+    const net = {
+      role: null,            // null | 'host' | 'guest'
+      peer: null,
+      lobbyId: '',
+      guests: [],            // host only: [{conn, name, balance, active}]  (guest k sits on seat k+1)
+      hostConn: null,        // guest only
+      started: false,
+      bcPending: false,
+      layoutSig: '',
+      lobbyNames: [],
+      peerIds: [],
+      foundInfo: null,
+      searchTimer: null,
+      myTag: null
+    };
+    const QUICK_IDS = ['QUICK1', 'QUICK2', 'QUICK3', 'QUICK4', 'QUICK5', 'QUICK6', 'QUICK7', 'QUICK8'];
+
+    let state = {
+      round: 1,
+      dealerIndex: 0,
+      currentPlayer: 0,
+      phase: 'IDLE',
+      deck: [],
+      players: [],
+      activeOpenCard: null,
+      activeOpenOwner: -1,
+      selectedIndices: [],
+      oneSeqCounter: 0,
+      pendingPriorityWin: null,
+      pendingClaimQueue: [],
+      pendingFallbackFlip: 0,
+      activeActor: -1,
+      actionTags: {},
+      winnerIdx: -1,
+      resultInfo: null,
+      lastDeltas: [],
+      dealCounts: [],
+      roundBet: 0,
+      lastStatusFn: () => '',
+      lastWinnerRenderFn: null,
+      timers: []
+    };
+
+    function getPlayerName(idx) {
+      const pl = state.players[idx];
+      if (pl && pl.customName) return pl.customName;
+      return idx === 0 ? (settings.username || t('humanName')) : t('botNames')[idx - 1];
+    }
+
+    function netName() {
+      if (settings.username) return settings.username;
+      if (!net.myTag) net.myTag = 'Player' + (100 + Math.floor(Math.random() * 900));
+      return net.myTag;
+    }
+    function netIsRemoteSeat(i) {
+      return net.role === 'host' && net.started && i > 0 && !!net.guests[i - 1] && net.guests[i - 1].active;
+    }
+    function netCustomName(i) {
+      if (net.role !== 'host' || !net.started) return null;
+      if (i === 0) return netName();
+      const g = net.guests[i - 1];
+      return g ? g.name : null;
+    }
+
+    // fn(viewerSeat) – texts may differ for the player who must act ("you") and everybody else
+    function setStatusFn(fn) {
+      state.lastStatusFn = fn;
+      document.getElementById('statusBanner').textContent = fn(0);
+      netScheduleBroadcast();
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = settings.lang;
+      document.title = t('docTitle');
+      document.getElementById('langQuickText').textContent = t('langQuickText');
+      document.getElementById('setLanguage').value = settings.lang;
+
+      // Update static elements with data-i18n
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = I18N[settings.lang][key];
+        if (typeof val === 'string') el.textContent = val;
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.getAttribute('data-i18n-title')); });
+      document.getElementById('rulesBody').innerHTML = t('rulesHtml');
+      if (typeof chatBuildPickers === 'function') {
+        chatBuildPickers();
+        chatRenderLog();
+        const ci = document.getElementById('chatInput');
+        if (ci) ci.placeholder = t('chatPlaceholder');
+        renderCardPickers();
+        updateVoiceButtons();
+        updateLobbySeatHint();
+      }
+      const unameEl = document.getElementById('setUsername');
+      if (unameEl) {
+        unameEl.value = settings.username;
+        unameEl.placeholder = t('usernamePlaceholder');
+      }
+      const betEl = document.getElementById('setBet');
+      if (betEl) betEl.value = String(settings.bet);
+      document.getElementById('roundBadge').textContent = t('roundBadge', state.round);
+
+      // Update stored player names dynamically
+      state.players.forEach((p, idx) => {
+        p.name = getPlayerName(idx);
+      });
+
+      // Update Human tray/slot empty labels & name
+      document.getElementById('humanName').textContent = getPlayerName(0);
+      document.getElementById('openSlot-0').setAttribute('data-empty-label', t('openSlotEmpty'));
+      document.getElementById('pairsTray-0').setAttribute('data-empty-label', t('pairsEmpty'));
+
+      // Update Opponents layout labels
+      for (let i = 1; i < state.players.length; i++) {
+        const nameEl = document.querySelector(`#seat-${i} .player-name`);
+        if (nameEl) nameEl.textContent = getPlayerName(i);
+        const dealerEl = document.getElementById(`dealerBadge-${i}`);
+        if (dealerEl) dealerEl.textContent = t('dealerBadge');
+        const oneLeftEl = document.getElementById(`oneLeft-${i}`);
+        if (oneLeftEl) oneLeftEl.textContent = t('oneLeftBadge');
+        const slotEl = document.getElementById(`openSlot-${i}`);
+        if (slotEl) slotEl.setAttribute('data-empty-label', t('openSlotEmpty'));
+        const trayEl = document.getElementById(`pairsTray-${i}`);
+        if (trayEl) trayEl.setAttribute('data-empty-label', t('pairsEmpty'));
+      }
+
+      updateRuleBadge();
+      if (typeof updateStartSummary === 'function') updateStartSummary();
+      if (state.lastStatusFn) {
+        document.getElementById('statusBanner').textContent = state.lastStatusFn();
+      }
+      if (state.lastWinnerRenderFn) {
+        state.lastWinnerRenderFn();
+      }
+      renderAll();
+    }
+
+    function toggleLanguageQuick() {
+      settings.lang = settings.lang === 'km' ? 'en' : 'km';
+      try { localStorage.setItem('sikou_lang', settings.lang); } catch (e) {}
+      applyLanguageUI();
+    }
+
+    // Audio Synthesizer
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = 'triangle', gainVal = 0.08) {
+      if (!settings.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSound(kind) {
+      if (kind === 'flip') playTone(520, 0.07, 'sine', 0.06);
+      else if (kind === 'eat') { playTone(660, 0.08, 'triangle', 0.09); setTimeout(() => playTone(880, 0.11, 'triangle', 0.09), 70); }
+      else if (kind === 'pair') { playTone(440, 0.07, 'sine', 0.07); setTimeout(() => playTone(587, 0.09, 'sine', 0.07), 60); }
+      else if (kind === 'win') {
+        [523, 659, 784, 1046].forEach((f, idx) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.1), idx * 100));
+      }
+    }
+
+    function addTimer(fn, delay) {
+      const id = setTimeout(fn, delay);
+      state.timers.push(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      state.timers.forEach(id => clearTimeout(id));
+      state.timers = [];
+    }
+
+    function createDeck() {
+      const deck = [];
+      let uid = 1;
+      for (const s of SUITS) {
+        for (const r of RANKS) {
+          deck.push({ id: uid++, rank: r, suit: s.symbol, color: s.color });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function isPair(c1, c2) {
+      if (!c1 || !c2) return false;
+      if (settings.pairRule === 'rankColor') {
+        return c1.rank === c2.rank && c1.color === c2.color;
+      }
+      return c1.rank === c2.rank;
+    }
+
+    function findPairIndices(hand) {
+      for (let i = 0; i < hand.length; i++) {
+        for (let j = i + 1; j < hand.length; j++) {
+          if (isPair(hand[i], hand[j])) return [i, j];
+        }
+      }
+      return null;
+    }
+
+    function hasAnyPair(hand) {
+      return findPairIndices(hand) !== null;
+    }
+
+    function findMatchIndexForCard(hand, targetCard) {
+      if (!targetCard) return -1;
+      return hand.findIndex(c => isPair(c, targetCard));
+    }
+
+    // Claim order: starts with the player the card lies in front of (the opener),
+    // then continues in turn order. The actor (who dropped/flipped it) is skipped.
+    function setActionTag(idx, type) {
+      state.actionTags[idx] = type;
+    }
+
+    function buildClaimQueue(slotOwner, actorIdx) {
+      const N = settings.playerCount;
+      const queue = [];
+      for (let k = 0; k < N; k++) {
+        const idx = (slotOwner + k) % N;
+        if (idx !== actorIdx) queue.push(idx);
+      }
+      return queue;
+    }
+
+    function initPlayers(preserveWins = false) {
+      const prevWins = state.players.map(p => p.wins);
+      const prevBal = state.players.map(p => p.balance);
+      state.players = [];
+      for (let i = 0; i < settings.playerCount; i++) {
+        const cn = netCustomName(i);
+        const remote = netIsRemoteSeat(i);
+        let balance;
+        if (i === 0) balance = wallet.human;
+        else if (preserveWins && prevBal[i] !== undefined) balance = prevBal[i];
+        else balance = remote ? net.guests[i - 1].balance : START_MONEY;
+        state.players.push({
+          id: i,
+          name: cn || getPlayerName(i),
+          customName: cn,
+          isHuman: i === 0 || remote,
+          hand: [],
+          openCards: [],
+          droppedPairs: [],
+          wins: preserveWins && prevWins[i] !== undefined ? prevWins[i] : 0,
+          balance: balance,
+          reachedOneSeq: null
+        });
+      }
+    }
+
+    function renderOpponentsLayout() {
+      const layer = document.getElementById('opponentsLayer');
+      layer.innerHTML = '';
+      const layout = SEAT_LAYOUTS[settings.playerCount];
+
+      for (let i = 1; i < settings.playerCount; i++) {
+        const posClass = layout[i];
+        const p = state.players[i];
+        const seat = document.createElement('div');
+        seat.className = `seat ${posClass}`;
+        seat.id = `seat-${i}`;
+
+        seat.innerHTML = `
+          <div class="seat-stack">
+            <div class="player-card-box">
+              <span class="badge-one-left d-none" id="oneLeft-${i}">${t('oneLeftBadge')}</span>
+              <div class="player-header">
+                <span class="player-name">${p.name}</span>
+                <span class="badge-dealer d-none" id="dealerBadge-${i}">${t('dealerBadge')}</span>
+              </div>
+              <div class="bot-meta">
+                <div class="mini-fan" id="botFan-${i}"></div>
+              </div>
+              <div class="player-money" id="money-${i}"></div>
+              <div class="text-center"><span class="action-tag" id="actionTag-${i}"></span></div>
+            </div>
+            <div class="card-zone">
+              <div class="pairs-tray" id="pairsTray-${i}" data-empty-label="${t('pairsEmpty')}"></div>
+              <div class="open-slot" id="openSlot-${i}" data-empty-label="${t('openSlotEmpty')}"></div>
+            </div>
+          </div>
+        `;
+        layer.appendChild(seat);
+      }
+    }
+
+    function buildCardHTML(card, extraClasses = '') {
+      const isRoyal = ['J', 'Q', 'K', 'A'].includes(card.rank);
+      const royalTag = isRoyal ? `<span class="card-royal-tag">${card.rank}</span>` : '';
+      return `
+        <div class="playing-card ${card.color} ${extraClasses}" data-card-id="${card.id}">
+          <div class="card-corner">
+            <span class="card-rank">${card.rank}</span>
+            <span class="card-suit-small">${card.suit}</span>
+          </div>
+          <div class="card-center-art">
+            <span class="card-center-suit">${card.suit}</span>
+            ${royalTag}
+          </div>
+          <div class="card-corner bottom-right">
+            <span class="card-rank">${card.rank}</span>
+            <span class="card-suit-small">${card.suit}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPairsTrayHTML(droppedPairs) {
+      return droppedPairs.map(pairObj => {
+        const [c1, c2] = pairObj.cards;
+        const isEat = pairObj.type === 'eat';
+        const tagClass = isEat ? 'tag-eat' : 'tag-drop';
+        const tagText = isEat ? t('tagEat') : t('tagDrop');
+        return `
+          <div class="pair-group ${isEat ? 'is-eaten' : ''}">
+            ${buildCardHTML(c1, 'pair-size')}
+            ${buildCardHTML(c2, 'pair-size')}
+            <span class="pair-tag ${tagClass}">${tagText}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markOneCardIfNeeded(playerIdx) {
+      const p = state.players[playerIdx];
+      if (p.hand.length === 1 && p.reachedOneSeq === null) {
+        p.reachedOneSeq = ++state.oneSeqCounter;
+      }
+    }
+
+    // =========================================================
+    // ROUND START & INITIAL DROP PAIRS
+    // =========================================================
+    function startRound(preserveWins = true) {
+      clearAllTimers();
+      initPlayers(preserveWins);
+      if (state.dealerIndex >= settings.playerCount) state.dealerIndex = 0;
+
+      renderOpponentsLayout();
+
+      state.deck = createDeck();
+      state.activeOpenCard = null;
+      state.activeOpenOwner = -1;
+      state.selectedIndices = [];
+      state.oneSeqCounter = 0;
+      state.pendingPriorityWin = null;
+      state.pendingClaimQueue = [];
+      state.lastWinnerRenderFn = null;
+      state.activeActor = -1;
+      state.actionTags = {};
+      state.winnerIdx = -1;
+      hideResultPanel();
+      clearConfetti();
+      state.roundBet = net.role === 'host' ? settings.bet : Math.min(settings.bet, wallet.human);
+      state.resultInfo = null;
+      state.lastDeltas = [];
+      state.currentPlayer = state.dealerIndex;
+
+      // Deal order: 5 rounds of one card each (dealer first), then the dealer's 6th card
+      const dealOrder = [];
+      for (let roundCard = 0; roundCard < 5; roundCard++) {
+        for (let step = 0; step < settings.playerCount; step++) {
+          const idx = (state.dealerIndex + step) % settings.playerCount;
+          state.players[idx].hand.push(state.deck.pop());
+          dealOrder.push(idx);
+        }
+      }
+      state.players[state.dealerIndex].hand.push(state.deck.pop());
+      dealOrder.push(state.dealerIndex);
+
+      document.getElementById('roundBadge').textContent = t('roundBadge', state.round);
+      updateRuleBadge();
+
+      state.phase = 'DEALING';
+      state.dealCounts = new Array(settings.playerCount).fill(0);
+      setStatusFn(() => t('stDealing'));
+      renderAll();
+
+      animateDeal(dealOrder);
+    }
+
+    function spawnDealFly(idx) {
+      const flight = 420;
+      const deckEl = document.getElementById('deckStack');
+      let targetEl = idx === 0 ? document.getElementById('humanHand') : document.getElementById(`botFan-${idx}`);
+      if (!targetEl || !targetEl.getBoundingClientRect().height) {
+        targetEl = idx === 0 ? document.getElementById('humanHand') : document.getElementById(`seat-${idx}`);
+      }
+      if (deckEl && targetEl) {
+        const a = deckEl.getBoundingClientRect();
+        const b = targetEl.getBoundingClientRect();
+        const fly = document.createElement('div');
+        fly.className = 'deal-fly';
+        fly.style.left = (a.left + a.width / 2 - 17) + 'px';
+        fly.style.top = (a.top + a.height / 2 - 24) + 'px';
+        document.body.appendChild(fly);
+        void fly.offsetWidth;
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        fly.style.transform = `translate(${dx}px, ${dy}px) rotate(${idx === 0 ? 0 : 20}deg) scale(0.85)`;
+        fly.style.opacity = '0.9';
+        setTimeout(() => fly.remove(), flight + 60);
+      }
+    }
+
+    function animateDeal(dealOrder) {
+      document.querySelectorAll('.deal-fly').forEach(el => el.remove());
+      const gap = Math.max(110, Math.min(260, Math.round(settings.botSpeed / 9)));
+      const flight = 420;
+      const dIdx = state.dealerIndex;
+
+      dealOrder.forEach((idx, n) => {
+        addTimer(() => {
+          spawnDealFly(idx);
+          netSendFly(idx);
+          playSound('flip');
+        }, n * gap);
+
+        addTimer(() => {
+          state.dealCounts[idx] += 1;
+          renderAll();
+        }, n * gap + flight);
+      });
+
+      addTimer(() => {
+        state.phase = 'DROP_PAIRS';
+        setStatusFn(() => t('stStartDrop', getPlayerName(dIdx)));
+        renderAll();
+        addTimer(() => botsDropInitialPairs(), 1200);
+      }, (dealOrder.length - 1) * gap + flight + 250);
+    }
+
+    function botsDropInitialPairs() {
+      if (state.phase !== 'DROP_PAIRS') return;
+      let anyDropped = false;
+      for (let i = 0; i < settings.playerCount; i++) {
+        const p = state.players[i];
+        if (p.isHuman) continue; // humans (local or online) drop their own pairs
+        let pair;
+        while ((pair = findPairIndices(p.hand)) !== null) {
+          const [a, b] = pair;
+          const c2 = p.hand.splice(b, 1)[0];
+          const c1 = p.hand.splice(a, 1)[0];
+          p.droppedPairs.push({ cards: [c1, c2], type: 'drop' });
+          anyDropped = true;
+        }
+      }
+      if (anyDropped) playSound('pair');
+      renderAll();
+      checkFinishDropPairsPhase();
+    }
+
+    function humanDropSelectedPair(seat = 0, idxs = null) {
+      if (net.role === 'guest') {
+        if (state.phase !== 'DROP_PAIRS' || state.selectedIndices.length !== 2) return;
+        netSendAct('drop', [...state.selectedIndices]);
+        state.selectedIndices = [];
+        renderAll();
+        return;
+      }
+      if (state.phase !== 'DROP_PAIRS') return;
+      const sel = idxs || state.selectedIndices;
+      if (sel.length !== 2) return;
+      const p = state.players[seat];
+      if (!p || !p.isHuman) return;
+      const [i1, i2] = [...sel].sort((a, b) => a - b);
+      if (i1 === i2 || !p.hand[i1] || !p.hand[i2] || !isPair(p.hand[i1], p.hand[i2])) {
+        if (seat === 0) {
+          setStatusFn(() => t('stNotPair'));
+          state.selectedIndices = [];
+          renderAll();
+        }
+        return;
+      }
+      const c2 = p.hand.splice(i2, 1)[0];
+      const c1 = p.hand.splice(i1, 1)[0];
+      p.droppedPairs.push({ cards: [c1, c2], type: 'drop' });
+      if (seat === 0) state.selectedIndices = [];
+      playSound('pair');
+      renderAll();
+      checkFinishDropPairsPhase();
+    }
+
+    function humanDropAllPairs(seat = 0) {
+      if (net.role === 'guest') {
+        if (state.phase !== 'DROP_PAIRS') return;
+        netSendAct('dropAll', []);
+        state.selectedIndices = [];
+        renderAll();
+        return;
+      }
+      if (state.phase !== 'DROP_PAIRS') return;
+      const p = state.players[seat];
+      if (!p || !p.isHuman) return;
+      let pair;
+      let dropped = false;
+      while ((pair = findPairIndices(p.hand)) !== null) {
+        const [a, b] = pair;
+        const c2 = p.hand.splice(b, 1)[0];
+        const c1 = p.hand.splice(a, 1)[0];
+        p.droppedPairs.push({ cards: [c1, c2], type: 'drop' });
+        dropped = true;
+      }
+      if (seat === 0) state.selectedIndices = [];
+      if (dropped) playSound('pair');
+      renderAll();
+      checkFinishDropPairsPhase();
+    }
+
+    function checkFinishDropPairsPhase() {
+      if (state.phase !== 'DROP_PAIRS') return;
+      // every human (local or online) must have dropped all pairs
+      if (state.players.some(pl => pl.isHuman && hasAnyPair(pl.hand))) {
+        setStatusFn(v => (state.players[v] && hasAnyPair(state.players[v].hand)) ? t('stMustDropPairs') : t('stWaitOthers'));
+        return;
+      }
+
+      const dIdx = state.dealerIndex;
+      const dealer = state.players[dIdx];
+      if (dealer.hand.length === 0) {
+        declareWinner(dIdx, () => t('winReasonDealer3Pairs', getPlayerName(dIdx)));
+        return;
+      }
+
+      for (let i = 0; i < settings.playerCount; i++) {
+        markOneCardIfNeeded(i);
+      }
+
+      if (settings.winMode === 'first_one_card') {
+        const onePlayer = state.players.find(pl => pl.hand.length === 1);
+        if (onePlayer) {
+          const wId = onePlayer.id;
+          declareWinner(wId, () => t('winReasonFirstOne', getPlayerName(wId)));
+          return;
+        }
+      }
+
+      state.phase = 'DEALER_DISCARD';
+      state.currentPlayer = dIdx;
+      state.selectedIndices = [];
+      renderAll();
+
+      setStatusFn(v => v === dIdx ? t('stHumanDealerDiscard') : t('stBotDealerDiscard', getPlayerName(dIdx)));
+      if (!dealer.isHuman) {
+        addTimer(() => botDiscardOne(dIdx, true), settings.botSpeed);
+      }
+    }
+
+    // =========================================================
+    // DISCARD, EAT & OPEN IN FRONT OF NEXT PLAYER
+    // =========================================================
+    function executeDiscardOne(playerIdx, cardIndex, isDealerOpening = false) {
+      const p = state.players[playerIdx];
+      const card = p.hand.splice(cardIndex, 1)[0];
+      const targetSlotOwner = playerIdx; // dropped card always lies in front of the dropper
+
+      state.players[targetSlotOwner].openCards.push(card);
+      state.activeOpenCard = card;
+      state.activeOpenOwner = targetSlotOwner;
+      state.activeActor = playerIdx;
+      const keepEat = !isDealerOpening && state.actionTags[playerIdx] === 'eat';
+      state.actionTags = keepEat ? { [playerIdx]: 'eat' } : {};
+      state.selectedIndices = [];
+      playSound('flip');
+
+      markOneCardIfNeeded(playerIdx);
+
+      if (settings.winMode === 'first_one_card' && p.hand.length === 1) {
+        renderAll();
+        declareWinner(playerIdx, () => t('winReasonFirstOne', getPlayerName(playerIdx)));
+        return;
+      }
+
+      const cardStr = `${card.rank}${card.suit}`;
+      if (isDealerOpening) {
+        setStatusFn(() => t('stDealerOpened', cardStr));
+      } else {
+        setStatusFn(() => t('stPlayerDiscardedTo', getPlayerName(playerIdx), cardStr, getPlayerName(targetSlotOwner)));
+      }
+      renderAll();
+
+      if (checkPriorityOneCard(card, playerIdx)) return;
+
+      const N = settings.playerCount;
+      const queue = buildClaimQueue(targetSlotOwner, playerIdx);
+      const nextAfterEater = (playerIdx + 1) % N;
+      const srcFn = isDealerOpening ? () => t('srcDealer') : () => t('srcDrop', getPlayerName(playerIdx));
+      evaluateOpenCardClaims(queue, nextAfterEater, srcFn);
+    }
+
+    function botDiscardOne(playerIdx, isDealerOpening = false) {
+      if (state.phase === 'GAME_OVER') return;
+      const p = state.players[playerIdx];
+      if (p.hand.length === 0) return;
+      const randIdx = Math.floor(Math.random() * p.hand.length);
+      executeDiscardOne(playerIdx, randIdx, isDealerOpening);
+    }
+
+    function humanConfirmDiscardOne(seat = 0, idx = null) {
+      if (net.role === 'guest') {
+        if ((state.phase !== 'DEALER_DISCARD' && state.phase !== 'DISCARD_AFTER_EAT') || state.currentPlayer !== 0) return;
+        if (state.selectedIndices.length !== 1) return;
+        netSendAct('discard', [state.selectedIndices[0]]);
+        state.selectedIndices = [];
+        renderAll();
+        return;
+      }
+      if (state.phase !== 'DEALER_DISCARD' && state.phase !== 'DISCARD_AFTER_EAT') return;
+      if (state.currentPlayer !== seat) return;
+      let useIdx = idx;
+      if (useIdx === null) {
+        if (state.selectedIndices.length !== 1) return;
+        useIdx = state.selectedIndices[0];
+      }
+      if (!state.players[seat] || !state.players[seat].hand[useIdx]) return;
+      executeDiscardOne(seat, useIdx, state.phase === 'DEALER_DISCARD');
+    }
+
+    function checkPriorityOneCard(card, excludePlayerIdx) {
+      if (settings.winMode !== 'one_card_priority') return false;
+
+      // Eating right always follows seat order: the player on the discarder's
+      // right/upper hand first, then the next one. A one-card player only wins
+      // through this path when he is the FIRST player in that order who can eat.
+      const owner = state.activeOpenOwner !== -1 ? state.activeOpenOwner : excludePlayerIdx;
+      const order = buildClaimQueue(owner, excludePlayerIdx);
+      const firstId = order.find(id => findMatchIndexForCard(state.players[id].hand, card) !== -1);
+      if (firstId === undefined) return false;
+
+      const winner = state.players[firstId];
+      if (winner.hand.length !== 1 || !isPair(winner.hand[0], card)) return false;
+      const cardStr = `${card.rank}${card.suit}`;
+
+      if (winner.isHuman) {
+        state.phase = 'PRIORITY_PROMPT';
+        state.currentPlayer = winner.id;
+        state.pendingPriorityWin = { card, playerIdx: winner.id };
+        setStatusFn(v => v === winner.id ? t('stHumanPriorityWin', cardStr) : t('stBotPriorityWin', getPlayerName(winner.id), cardStr));
+        renderAll();
+        return true;
+      } else {
+        state.phase = 'BOT_ACTION';
+        state.currentPlayer = winner.id;
+        setStatusFn(() => t('stBotPriorityWin', getPlayerName(winner.id), cardStr));
+        renderAll();
+        addTimer(() => {
+          executeEat(winner.id, true);
+        }, Math.round(settings.botSpeed * 0.8));
+        return true;
+      }
+    }
+
+    function evaluateOpenCardClaims(queue, fallbackFlipPlayer, sourceFn) {
+      if (state.phase === 'GAME_OVER') return;
+      const card = state.activeOpenCard;
+      const cardStr = `${card.rank}${card.suit}`;
+
+      let claimIdx = -1;
+      let remainingAfter = [];
+      for (let i = 0; i < queue.length; i++) {
+        const pid = queue[i];
+        if (findMatchIndexForCard(state.players[pid].hand, card) !== -1) {
+          claimIdx = pid;
+          remainingAfter = queue.slice(i + 1);
+          break;
+        }
+        setActionTag(pid, 'pass');
+      }
+
+      if (claimIdx !== -1) {
+        state.pendingClaimQueue = remainingAfter;
+        state.pendingFallbackFlip = fallbackFlipPlayer;
+        state.currentPlayer = claimIdx;
+        const skipped = claimIdx !== queue[0];
+
+        if (state.players[claimIdx].isHuman) {
+          state.phase = 'CLAIM_PROMPT';
+          setStatusFn(v => v === claimIdx
+            ? t('stHumanClaim', skipped ? t('stSkippedPrefix') : '', cardStr, sourceFn(v))
+            : t('stBotClaim', skipped ? t('stSkippedPrefix') : '', getPlayerName(claimIdx), cardStr));
+          renderAll();
+        } else {
+          state.phase = 'BOT_ACTION';
+          setStatusFn(() => t('stBotClaim', skipped ? t('stSkippedPrefix') : '', getPlayerName(claimIdx), cardStr));
+          renderAll();
+          addTimer(() => {
+            if (state.phase !== 'BOT_ACTION' || state.currentPlayer !== claimIdx) return;
+            executeEat(claimIdx, false);
+          }, settings.botSpeed);
+        }
+        return;
+      }
+
+      state.currentPlayer = fallbackFlipPlayer;
+      state.pendingClaimQueue = [];
+
+      if (state.players[fallbackFlipPlayer].isHuman) {
+        state.phase = 'WAIT_FLIP';
+        setStatusFn(v => v === fallbackFlipPlayer
+          ? t('stNoMatchHumanFlip', cardStr)
+          : t('stNoMatchBotFlip', cardStr, getPlayerName(fallbackFlipPlayer)));
+        renderAll();
+      } else {
+        state.phase = 'BOT_ACTION';
+        setStatusFn(() => t('stNoMatchBotFlip', cardStr, getPlayerName(fallbackFlipPlayer)));
+        renderAll();
+        addTimer(() => {
+          if (state.phase !== 'BOT_ACTION' || state.currentPlayer !== fallbackFlipPlayer) return;
+          executeFlipFromDeck(fallbackFlipPlayer);
+        }, settings.botSpeed);
+      }
+    }
+
+    function humanClickEat(seat = 0) {
+      if (net.role === 'guest') { netSendAct('eat', []); return; }
+      if (state.phase === 'PRIORITY_PROMPT' && state.pendingPriorityWin && state.currentPlayer === seat) {
+        executeEat(seat, true);
+        return;
+      }
+      if (state.currentPlayer !== seat) return;
+      if (state.phase !== 'CLAIM_PROMPT' && state.phase !== 'CHECK_DRAWN_CARD') return;
+      if (!state.players[seat] || findMatchIndexForCard(state.players[seat].hand, state.activeOpenCard) === -1) return;
+      executeEat(seat, false);
+    }
+
+    function humanClickPass(seat = 0) {
+      if (net.role === 'guest') { netSendAct('pass', []); return; }
+      const N = settings.playerCount;
+      if (state.phase === 'PRIORITY_PROMPT' && state.pendingPriorityWin && state.currentPlayer === seat) {
+        const owner = state.activeOpenOwner;
+        const actor = state.activeActor !== -1 ? state.activeActor : owner;
+        state.pendingPriorityWin = null;
+        setActionTag(seat, 'pass');
+        const queue = buildClaimQueue(owner, actor).filter(i => i !== seat);
+        evaluateOpenCardClaims(queue, (actor + 1) % N, () => t('srcOpened'));
+        return;
+      }
+      if (state.currentPlayer !== seat) return;
+
+      if (state.phase === 'WAIT_FLIP') {
+        executeFlipFromDeck(seat);
+      } else if (state.phase === 'CLAIM_PROMPT') {
+        setActionTag(seat, 'pass');
+        const fallback = state.pendingFallbackFlip !== undefined ? state.pendingFallbackFlip : (state.activeOpenOwner + 1) % N;
+        evaluateOpenCardClaims(state.pendingClaimQueue, fallback, () => t('srcOpened'));
+      } else if (state.phase === 'CHECK_DRAWN_CARD') {
+        const queue = buildClaimQueue(seat, seat);
+        evaluateOpenCardClaims(queue, (seat + 1) % N,
+          v => v === seat ? t('srcYouOpened') : t('srcBotOpened', getPlayerName(seat)));
+      }
+    }
+
+    function executeEat(playerIdx, isPriorityWin) {
+      const p = state.players[playerIdx];
+      const card = state.activeOpenCard;
+      const cardStr = `${card.rank}${card.suit}`;
+      const matchIdx = findMatchIndexForCard(p.hand, card);
+      if (matchIdx === -1) return;
+
+      const handCard = p.hand.splice(matchIdx, 1)[0];
+      if (state.activeOpenOwner !== -1) {
+        const ownerSlot = state.players[state.activeOpenOwner].openCards;
+        if (ownerSlot.length > 0 && ownerSlot[ownerSlot.length - 1].id === card.id) {
+          ownerSlot.pop();
+        }
+      }
+      p.droppedPairs.push({ cards: [card, handCard], type: 'eat' });
+      setActionTag(playerIdx, 'eat');
+      state.activeOpenCard = null;
+      state.activeOpenOwner = -1;
+      state.pendingPriorityWin = null;
+      state.pendingClaimQueue = [];
+      state.selectedIndices = [];
+      playSound('eat');
+
+      if (p.hand.length === 0) {
+        renderAll();
+        const reasonFn = isPriorityWin
+          ? () => t('winReasonPriorityEat', getPlayerName(playerIdx), cardStr)
+          : () => t('winReasonEmptyHand', getPlayerName(playerIdx), cardStr);
+        declareWinner(playerIdx, reasonFn);
+        return;
+      }
+
+      state.currentPlayer = playerIdx;
+      state.phase = 'DISCARD_AFTER_EAT';
+      renderAll();
+
+      const nextIdx = (playerIdx + 1) % settings.playerCount;
+      setStatusFn(v => v === playerIdx
+        ? t('stHumanEatDiscard', cardStr, getPlayerName(nextIdx))
+        : t('stBotEatDiscard', getPlayerName(playerIdx), cardStr, getPlayerName(nextIdx)));
+      if (!p.isHuman) {
+        addTimer(() => botDiscardOne(playerIdx, false), settings.botSpeed);
+      }
+    }
+
+    function recycleOpenCardsToDeck() {
+      const recycled = [];
+      for (let i = 0; i < settings.playerCount; i++) {
+        const slot = state.players[i].openCards;
+        while (slot.length > 0) {
+          if (i === state.activeOpenOwner && slot.length === 1 && state.activeOpenCard && slot[0].id === state.activeOpenCard.id) {
+            break;
+          }
+          recycled.push(slot.shift());
+        }
+      }
+      if (recycled.length === 0) return false;
+      for (let i = recycled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+      }
+      state.deck = recycled;
+      setStatusFn(() => t('stDeckRecycled'));
+      return true;
+    }
+
+    function executeFlipFromDeck(playerIdx) {
+      if (state.deck.length === 0) {
+        const ok = recycleOpenCardsToDeck();
+        if (!ok) {
+          declareDraw();
+          return;
+        }
+      }
+
+      const drawn = state.deck.pop();
+      const cardStr = `${drawn.rank}${drawn.suit}`;
+      const p = state.players[playerIdx];
+      p.openCards.push(drawn);
+      state.activeOpenCard = drawn;
+      state.activeOpenOwner = playerIdx;
+      state.activeActor = playerIdx;
+      state.actionTags = {};
+      state.currentPlayer = playerIdx;
+      playSound('flip');
+
+      setStatusFn(() => t('stPlayerFlipped', getPlayerName(playerIdx), cardStr));
+      renderAll();
+
+      if (checkPriorityOneCard(drawn, -1)) return;
+
+      const matchIdx = findMatchIndexForCard(p.hand, drawn);
+      if (p.isHuman) {
+        state.phase = 'CHECK_DRAWN_CARD';
+        setStatusFn(v => v === playerIdx
+          ? (matchIdx !== -1 ? t('stHumanFlippedMatch', cardStr) : t('stHumanFlippedNoMatch', cardStr))
+          : t('stPlayerFlipped', getPlayerName(playerIdx), cardStr));
+        renderAll();
+      } else {
+        state.phase = 'BOT_ACTION';
+        renderAll();
+        addTimer(() => {
+          if (state.phase !== 'BOT_ACTION' || state.currentPlayer !== playerIdx) return;
+          if (matchIdx !== -1) {
+            executeEat(playerIdx, false);
+          } else {
+            const N = settings.playerCount;
+            const queue = buildClaimQueue(playerIdx, playerIdx);
+            evaluateOpenCardClaims(queue, (playerIdx + 1) % N, () => t('srcBotOpened', getPlayerName(playerIdx)));
+          }
+        }, settings.botSpeed);
+      }
+    }
+
+    // =========================================================
+    // WINNER & DEALER ROTATION
+    // =========================================================
+    function declareWinner(winnerIdx, reasonFn) {
+      if (state.phase === 'GAME_OVER') return;
+      clearAllTimers();
+      state.phase = 'GAME_OVER';
+      state.players[winnerIdx].wins += 1;
+      state.dealerIndex = winnerIdx;
+      state.winnerIdx = winnerIdx;
+
+      // Money: every loser pays the bet (up to what they have) to the winner
+      state.players[0].balance = wallet.human;
+      const bet = state.roundBet || 0;
+      const deltas = new Array(settings.playerCount).fill(0);
+      state.players.forEach(pl => {
+        if (pl.id === winnerIdx) return;
+        const pay = Math.min(bet, pl.balance);
+        pl.balance -= pay;
+        state.players[winnerIdx].balance += pay;
+        deltas[pl.id] -= pay;
+        deltas[winnerIdx] += pay;
+      });
+      const humanDelta = deltas[0];
+      wallet.human = state.players[0].balance;
+      saveWallet();
+      net.guests.forEach((g, k) => { if (state.players[k + 1]) g.balance = state.players[k + 1].balance; });
+      state.lastDeltas = deltas;
+      state.resultInfo = { kind: 'win', winnerIdx: winnerIdx, reason: reasonFn(), dealer: winnerIdx };
+      playSound('win');
+      setStatusFn(() => `🏆 ${reasonFn()}`);
+      renderAll();
+
+      state.lastWinnerRenderFn = () => {
+        document.getElementById('winnerTitle').textContent = t('winTitle', getPlayerName(winnerIdx));
+        document.getElementById('winnerReason').textContent = reasonFn();
+        document.getElementById('nextDealerNote').textContent = t('winNextDealer', getPlayerName(winnerIdx));
+        renderMoneyResult(humanDelta);
+      };
+      state.lastWinnerRenderFn();
+
+      showResultPanel();
+      launchConfetti(winnerIdx);
+    }
+
+    function declareDraw() {
+      clearAllTimers();
+      state.phase = 'GAME_OVER';
+      setStatusFn(() => t('drawStatus'));
+      renderAll();
+
+      const dIdx = state.dealerIndex;
+      state.lastDeltas = new Array(settings.playerCount).fill(0);
+      state.resultInfo = { kind: 'draw', winnerIdx: -1, reason: t('drawReason'), dealer: dIdx };
+      state.lastWinnerRenderFn = () => {
+        document.getElementById('winnerTitle').textContent = t('drawTitle');
+        document.getElementById('winnerReason').textContent = t('drawReason');
+        document.getElementById('nextDealerNote').textContent = t('drawNextDealer', getPlayerName(dIdx));
+        renderMoneyResult(0);
+      };
+      state.lastWinnerRenderFn();
+
+      showResultPanel();
+    }
+
+    function clearConfetti() {
+      document.querySelectorAll('.confetti-layer').forEach(el => el.remove());
+    }
+
+    function launchConfetti(winnerIdx) {
+      clearConfetti();
+      if (typeof document.body.animate !== 'function') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      document.body.appendChild(layer);
+
+      // Burst from the center of the table
+      const stage = document.getElementById('resultPanel') || document.body;
+      const r = stage.getBoundingClientRect();
+      const ox = r.width ? r.left + r.width / 2 : innerWidth / 2;
+      const oy = r.height ? r.top + r.height / 2 : innerHeight / 2;
+      const colors = ['#f5c84c', '#ef4444', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
+
+      for (let i = 0; i < 46; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.background = colors[i % colors.length];
+        piece.style.left = ox + 'px';
+        piece.style.top = oy + 'px';
+        layer.appendChild(piece);
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 110 + Math.random() * 230;
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist - 60;
+        piece.animate([
+          { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${dx * 1.1}px, ${dy + 220}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }
+        ], { duration: 1700 + Math.random() * 700, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'forwards' });
+      }
+      setTimeout(() => layer.remove(), 2600);
+    }
+
+    function showResultPanel() {
+      const isGuest = net.role === 'guest';
+      const nb = document.getElementById('btnNextRound');
+      const wn = document.getElementById('resultWaitNote');
+      if (nb) nb.classList.toggle('d-none', isGuest);
+      if (wn) wn.classList.toggle('d-none', !isGuest);
+      const panel = document.getElementById('resultPanel');
+      panel.classList.remove('d-none', 'collapsed');
+      document.getElementById('resultToggle').textContent = '▾';
+    }
+
+    function hideResultPanel() {
+      const panel = document.getElementById('resultPanel');
+      if (panel) panel.classList.add('d-none');
+    }
+
+    function toggleResultPanel() {
+      const panel = document.getElementById('resultPanel');
+      const collapsed = panel.classList.toggle('collapsed');
+      document.getElementById('resultToggle').textContent = collapsed ? '▴' : '▾';
+    }
+
+
+    // =========================================================
+    // ONLINE LOBBY (PeerJS / WebRTC). The host runs the real game;
+    // guests send their actions and receive a rotated snapshot so that
+    // every player sees himself at the bottom of the table.
+    // =========================================================
+    function netToast(msg) {
+      const old = document.getElementById('netToast');
+      if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = 'netToast';
+      el.className = 'net-toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function lobbyMsg(text, isErr) {
+      const el = document.getElementById('lobbyMsg');
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'small mb-2' + (isErr ? ' err' : '');
+    }
+
+    function lobbyView(which) {
+      ['Choose', 'Found', 'Host', 'Guest'].forEach(n => {
+        const el = document.getElementById('lobby' + n);
+        if (el) el.classList.toggle('d-none', which !== n.toLowerCase());
+      });
+    }
+
+    function genLobbyId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function lobbyNameList() {
+      return [netName(), ...net.guests.filter(g => g.active).map(g => g.name)];
+    }
+
+    function renderLobbyLists(names) {
+      const list = names || net.lobbyNames;
+      const rows = list.map((n, i) =>
+        `<div class="lobby-row"><span>${i === 0 ? '👑' : '👤'}</span><span>${String(n).replace(/[<>&]/g, '')}</span>${i === 0 ? `<span class="badge bg-warning text-dark ms-auto">${t('lobbyHostTag')}</span>` : ''}</div>`
+      ).join('');
+      const bots = Math.max(0, settings.playerCount - list.length);
+      const botRow = (net.role === 'host' && bots > 0) ? `<div class="lobby-row is-bot">${t('lobbyBotRow', bots)}</div>` : '';
+      const h = document.getElementById('lobbyListHost');
+      const g = document.getElementById('lobbyListGuest');
+      if (h) h.innerHTML = rows + botRow;
+      if (g) g.innerHTML = rows;
+    }
+
+    function updateLobbySeatHint() {
+      const el = document.getElementById('lobbySeatHint');
+      if (!el) return;
+      const humans = net.role === 'host' ? lobbyNameList().length : 1;
+      el.textContent = t('lobbyHostHint', Math.max(settings.playerCount, humans), humans);
+      if (net.role === 'host') renderLobbyLists(lobbyNameList());
+    }
+
+    function netBroadcastLobby() {
+      const names = lobbyNameList();
+      net.lobbyNames = names;
+      net.peerIds = [net.peer ? net.peer.id : null, ...net.guests.filter(g => g.active).map(g => g.conn.peer)];
+      net.guests.forEach(g => { try { g.conn.send({ t: 'lobby', names: names, peers: net.peerIds }); } catch (e) {} });
+      renderLobbyLists(names);
+      updateLobbySeatHint();
+      voiceCallAll();
+    }
+
+    function netLeave() {
+      const peer = net.peer;
+      const conns = net.role === 'host' ? net.guests.map(g => g.conn) : (net.hostConn ? [net.hostConn] : []);
+      if (net.role === 'host') {
+        net.guests.forEach(g => { try { g.conn.send({ t: 'bye' }); } catch (e) {} });
+      }
+      voiceCleanup();
+      chatReset();
+      Object.assign(net, {
+        role: null, peer: null, lobbyId: '', guests: [], hostConn: null,
+        started: false, bcPending: false, layoutSig: '', lobbyNames: [], peerIds: []
+      });
+      setTimeout(() => {
+        conns.forEach(c => { try { c.close(); } catch (e) {} });
+        try { if (peer) peer.destroy(); } catch (e) {}
+      }, 250);
+      if (document.getElementById('lobbyChoose')) lobbyView('choose');
+      updateNetUI();
+    }
+
+    function netCloseLobby() {
+      const wasGuestStarted = net.role === 'guest' && net.started;
+      netLeave();
+      lobbyMsg('');
+      if (wasGuestStarted) goToStartScreen();
+    }
+
+    function netCreateLobby(ids) {
+      if (typeof Peer === 'undefined') { lobbyMsg(t('lobbyErrNoPeer'), true); return; }
+      if (net.role) netLeave();
+      lobbyMsg(t('lobbyCreating'));
+      net.role = 'host';
+      net.started = false;
+      net.guests = [];
+      const list = Array.isArray(ids) ? ids : null;
+      const attempt = (n) => {
+        const id = (list && n < list.length) ? list[n] : genLobbyId();
+        const peer = new Peer(NET_PREFIX + id);
+        net.peer = peer;
+        voiceBindPeer(peer);
+        peer.on('open', () => {
+          if (net.peer !== peer) return;
+          net.lobbyId = id;
+          document.getElementById('lobbyIdText').textContent = id;
+          lobbyView('host');
+          lobbyMsg(list ? t('lobbyQuickCreated') : '');
+          syncPlayerCountButtons();
+          netBroadcastLobby();
+        });
+        peer.on('connection', conn => netHostAccept(conn));
+        peer.on('error', err => {
+          if (net.peer !== peer) return;
+          if (err && err.type === 'unavailable-id' && n < 12) {
+            try { peer.destroy(); } catch (e) {}
+            attempt(n + 1);
+            return;
+          }
+          lobbyMsg(t('lobbyErrGeneric', (err && err.type) || 'unknown'), true);
+          netLeave();
+        });
+      };
+      attempt(0);
+    }
+
+    function netHostAccept(conn) {
+      // "Found each other": the guest first receives the lobby info and only joins after confirming
+      conn.on('open', () => {
+        try {
+          const names = lobbyNameList();
+          conn.send({
+            t: 'info',
+            host: netName(),
+            count: names.length,
+            max: Math.max(settings.playerCount, names.length),
+            started: net.started,
+            full: net.guests.length >= 5
+          });
+        } catch (e) {}
+      });
+      conn.on('data', m => {
+        if (!m || typeof m !== 'object') return;
+        if (m.t === 'hello') {
+          if (conn._g) return;
+          if (net.started) { try { conn.send({ t: 'err', code: 'started' }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 300); return; }
+          if (net.guests.length >= 5) { try { conn.send({ t: 'err', code: 'full' }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 300); return; }
+          const g = {
+            conn: conn,
+            name: String(m.name || 'Player').replace(/[<>&]/g, '').slice(0, 14) || 'Player',
+            balance: Math.max(0, parseInt(m.balance, 10) || START_MONEY),
+            active: true
+          };
+          conn._g = g;
+          net.guests.push(g);
+          netBroadcastLobby();
+        } else if (m.t === 'act') {
+          const k = net.guests.indexOf(conn._g);
+          if (k >= 0 && conn._g.active) netHandleAct(k + 1, m);
+        } else if (m.t === 'chat') {
+          const k = net.guests.indexOf(conn._g);
+          if (k >= 0 && conn._g.active) netHandleChat(k + 1, m);
+        }
+      });
+      const gone = () => netHostGuestGone(conn);
+      conn.on('close', gone);
+      conn.on('error', gone);
+    }
+
+    function netHostGuestGone(conn) {
+      const g = conn._g;
+      if (!g || net.role !== 'host') return;
+      if (!net.started) {
+        net.guests = net.guests.filter(x => x !== g);
+        netBroadcastLobby();
+        return;
+      }
+      if (!g.active) return;
+      g.active = false;
+      const seat = net.guests.indexOf(g) + 1;
+      netToast(t('netPlayerLeft', g.name));
+      botTakeover(seat);
+    }
+
+    // A guest left in the middle of a game: a bot takes the seat and unblocks the game
+    function botTakeover(seat) {
+      const p = state.players[seat];
+      if (!p) return;
+      p.isHuman = false;
+      if (state.phase === 'GAME_OVER' || state.phase === 'DEALING') { renderAll(); return; }
+      if (state.phase === 'DROP_PAIRS') {
+        addTimer(() => botsDropInitialPairs(), 600);
+        return;
+      }
+      if (state.currentPlayer !== seat) { renderAll(); return; }
+      addTimer(() => {
+        if (state.currentPlayer !== seat || state.players[seat].isHuman) return;
+        switch (state.phase) {
+          case 'DEALER_DISCARD': botDiscardOne(seat, true); break;
+          case 'DISCARD_AFTER_EAT': botDiscardOne(seat, false); break;
+          case 'PRIORITY_PROMPT': executeEat(seat, true); break;
+          case 'CLAIM_PROMPT':
+            if (findMatchIndexForCard(p.hand, state.activeOpenCard) !== -1) executeEat(seat, false);
+            else humanClickPass(seat);
+            break;
+          case 'WAIT_FLIP': executeFlipFromDeck(seat); break;
+          case 'CHECK_DRAWN_CARD':
+            if (findMatchIndexForCard(p.hand, state.activeOpenCard) !== -1) executeEat(seat, false);
+            else humanClickPass(seat);
+            break;
+        }
+      }, 800);
+    }
+
+    function netHandleAct(seat, m) {
+      if (net.role !== 'host' || !state.players[seat] || !state.players[seat].isHuman) return;
+      const idx = Array.isArray(m.idx) ? m.idx.filter(n => Number.isInteger(n)) : [];
+      switch (m.a) {
+        case 'drop': humanDropSelectedPair(seat, idx); break;
+        case 'dropAll': humanDropAllPairs(seat); break;
+        case 'discard': if (idx.length === 1) humanConfirmDiscardOne(seat, idx[0]); break;
+        case 'eat': humanClickEat(seat); break;
+        case 'pass': humanClickPass(seat); break;
+      }
+    }
+
+    function netHostStart() {
+      if (net.role !== 'host' || net.started) return;
+      const humans = 1 + net.guests.filter(g => g.active).length;
+      settings.playerCount = Math.min(6, Math.max(settings.playerCount, humans));
+      syncPlayerCountButtons();
+      net.started = true;
+      const inst = bootstrap.Modal.getInstance(document.getElementById('lobbyModal'));
+      if (inst) inst.hide();
+      document.getElementById('startScreen').classList.add('d-none');
+      updateNetUI();
+      state.round = 1;
+      state.dealerIndex = 0;
+      startRound(false);
+    }
+
+    function netCopyLobbyId() {
+      const id = net.lobbyId;
+      const btn = document.getElementById('btnCopyLobby');
+      const done = () => {
+        btn.textContent = t('lobbyCopied');
+        setTimeout(() => { btn.textContent = t('lobbyCopy'); }, 1600);
+      };
+      try {
+        navigator.clipboard.writeText(id).then(done, () => {});
+      } catch (e) {}
+    }
+
+    // ---------- host → guests ----------
+    function netScheduleBroadcast() {
+      if (net.role !== 'host' || !net.started || net.bcPending) return;
+      net.bcPending = true;
+      setTimeout(() => {
+        net.bcPending = false;
+        netBroadcastSnapshots();
+      }, 0);
+    }
+
+    function netBroadcastSnapshots() {
+      if (net.role !== 'host' || !net.started || !state.players.length) return;
+      net.guests.forEach((g, k) => {
+        if (!g.active) return;
+        try { g.conn.send({ t: 'snap', s: buildSnapshotFor(k + 1) }); } catch (e) {}
+      });
+    }
+
+    function netSendFly(hostIdx) {
+      if (net.role !== 'host') return;
+      const N = settings.playerCount;
+      net.guests.forEach((g, k) => {
+        if (!g.active) return;
+        const seat = k + 1;
+        try { g.conn.send({ t: 'fly', idx: (hostIdx - seat + N) % N }); } catch (e) {}
+      });
+    }
+
+    function buildSnapshotFor(g) {
+      const N = settings.playerCount;
+      const map = j => (g + j) % N;          // guest-local index -> host seat
+      const inv = h => (h - g + N) % N;      // host seat -> guest-local index
+      const players = [];
+      for (let j = 0; j < N; j++) {
+        const p = state.players[map(j)];
+        const reveal = j === 0 || state.phase === 'GAME_OVER';
+        players.push({
+          name: p.name,
+          isHuman: p.isHuman,
+          wins: p.wins,
+          balance: p.balance,
+          hand: reveal ? p.hand : p.hand.map(() => null),
+          openCards: p.openCards,
+          droppedPairs: p.droppedPairs,
+          reachedOneSeq: p.reachedOneSeq
+        });
+      }
+      const tags = {};
+      Object.keys(state.actionTags).forEach(h => { tags[inv(parseInt(h, 10))] = state.actionTags[h]; });
+      let status = '';
+      try { status = state.lastStatusFn ? state.lastStatusFn(g) : ''; } catch (e) {}
+      let result = null;
+      if (state.phase === 'GAME_OVER' && state.resultInfo) {
+        const r = state.resultInfo;
+        result = {
+          kind: r.kind,
+          winnerIdx: r.winnerIdx === -1 ? -1 : inv(r.winnerIdx),
+          dealer: inv(r.dealer),
+          reason: r.reason,
+          delta: (state.lastDeltas && state.lastDeltas[g]) || 0
+        };
+      }
+      return {
+        n: N,
+        round: state.round,
+        phase: state.phase,
+        dealer: inv(state.dealerIndex),
+        current: inv(state.currentPlayer),
+        deckCount: state.deck.length,
+        activeOpenCard: state.activeOpenCard,
+        activeOpenOwner: state.activeOpenOwner === -1 ? -1 : inv(state.activeOpenOwner),
+        activeActor: state.activeActor === -1 ? -1 : inv(state.activeActor),
+        actionTags: tags,
+        winnerIdx: state.winnerIdx === -1 ? -1 : inv(state.winnerIdx),
+        dealCounts: Array.from({ length: N }, (_, j) => (state.dealCounts && state.dealCounts[map(j)]) || 0),
+        roundBet: state.roundBet,
+        pairRule: settings.pairRule,
+        winMode: settings.winMode,
+        players: players,
+        status: status,
+        result: result
+      };
+    }
+
+    // ---------- guest ----------
+    function netSendAct(a, idx) {
+      if (net.role !== 'guest' || !net.hostConn) return;
+      try { net.hostConn.send({ t: 'act', a: a, idx: idx }); } catch (e) {}
+    }
+
+    function guestBindConn(conn) {
+      conn.on('data', m => { if (net.hostConn === conn) netGuestOnData(m); });
+      conn.on('close', () => {
+        if (net.role !== 'guest' || net.hostConn !== conn) return;
+        const started = net.started;
+        netToast(t('lobbyHostLeft'));
+        netLeave();
+        if (started) goToStartScreen();
+      });
+    }
+
+    // Step 1: search. The guest only connects and looks at the lobby ("found each other")
+    function netSearchLobby() {
+      const id = document.getElementById('lobbyJoinInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!id) { lobbyMsg(t('lobbyErrEmptyId'), true); return; }
+      if (typeof Peer === 'undefined') { lobbyMsg(t('lobbyErrNoPeer'), true); return; }
+      if (net.role) netLeave();
+      lobbyMsg(t('lobbySearching'));
+      net.role = 'guest';
+      net.started = false;
+      const peer = new Peer();
+      net.peer = peer;
+      voiceBindPeer(peer);
+      const fail = (text) => {
+        if (net.peer !== peer) return;
+        lobbyMsg(text, true);
+        netLeave();
+      };
+      peer.on('open', () => {
+        if (net.peer !== peer) return;
+        const conn = peer.connect(NET_PREFIX + id, { reliable: true, serialization: 'json' });
+        net.hostConn = conn;
+        net.lobbyId = id;
+        const timeout = setTimeout(() => { if (!net.foundInfo) fail(t('lobbyErrNotFound')); }, 12000);
+        net.searchTimer = timeout;
+        guestBindConn(conn);
+      });
+      peer.on('error', err => {
+        const type = err && err.type;
+        fail(type === 'peer-unavailable' ? t('lobbyErrNotFound') : t('lobbyErrGeneric', type || 'unknown'));
+      });
+    }
+
+    // Quick match: look for any open public room (QUICK1..8); if none, open one and wait
+    function netQuickMatch() {
+      if (typeof Peer === 'undefined') { lobbyMsg(t('lobbyErrNoPeer'), true); return; }
+      if (net.role) netLeave();
+      lobbyMsg(t('lobbyQuickSearching'));
+      net.role = 'guest';
+      net.started = false;
+      const peer = new Peer();
+      net.peer = peer;
+      voiceBindPeer(peer);
+      const conns = [];
+      let found = false;
+      peer.on('error', err => {
+        if (err && err.type === 'peer-unavailable') return; // empty slot – expected
+        if (net.peer !== peer) return;
+        lobbyMsg(t('lobbyErrGeneric', (err && err.type) || 'unknown'), true);
+        netLeave();
+      });
+      peer.on('open', () => {
+        if (net.peer !== peer) return;
+        QUICK_IDS.forEach(qid => {
+          const c = peer.connect(NET_PREFIX + qid, { reliable: true, serialization: 'json' });
+          conns.push(c);
+          c.on('data', m => {
+            if (found || net.peer !== peer || !m || m.t !== 'info' || m.started || m.full) return;
+            found = true;
+            conns.forEach(o => { if (o !== c) { try { o.close(); } catch (e) {} } });
+            net.hostConn = c;
+            net.lobbyId = qid;
+            guestBindConn(c);
+            netGuestOnData(m);
+          });
+        });
+        setTimeout(() => {
+          if (found || net.peer !== peer) return;
+          netLeave();
+          netCreateLobby(QUICK_IDS);
+        }, 4500);
+      });
+    }
+
+    // Step 2: confirm → now the guest really joins the lobby
+    function netConfirmJoin() {
+      if (net.role !== 'guest' || !net.hostConn || !net.foundInfo) return;
+      document.getElementById('lobbyIdTextGuest').textContent = net.lobbyId;
+      lobbyView('guest');
+      lobbyMsg('');
+      try { net.hostConn.send({ t: 'hello', name: netName(), balance: wallet.human }); } catch (e) {}
+    }
+
+    function netCancelFound() {
+      netLeave();
+      lobbyMsg('');
+    }
+
+    function netGuestOnData(m) {
+      if (!m || net.role !== 'guest') return;
+      if (m.t === 'info') {
+        if (m.started || m.full) {
+          lobbyMsg(m.started ? t('lobbyErrStarted') : t('lobbyErrFull'), true);
+          netLeave();
+          return;
+        }
+        net.foundInfo = m;
+        if (net.searchTimer) clearTimeout(net.searchTimer);
+        document.getElementById('lobbyIdTextFound').textContent = net.lobbyId;
+        document.getElementById('lobbyFoundInfo').textContent = t('lobbyFoundInfo', m.host, m.count, m.max);
+        lobbyView('found');
+        lobbyMsg('');
+      } else if (m.t === 'lobby') {
+        net.lobbyNames = m.names || [];
+        net.peerIds = m.peers || [];
+        renderLobbyLists(net.lobbyNames);
+        voiceCallAll();
+      } else if (m.t === 'err') {
+        lobbyMsg(m.code === 'full' ? t('lobbyErrFull') : t('lobbyErrStarted'), true);
+        netLeave();
+      } else if (m.t === 'snap') {
+        applySnapshot(m.s);
+      } else if (m.t === 'fly') {
+        if (state.phase === 'DEALING') spawnDealFly(m.idx);
+      } else if (m.t === 'chatmsg') {
+        chatDeliver(m);
+      } else if (m.t === 'bye') {
+        const started = net.started;
+        netToast(t('lobbyHostLeft'));
+        netLeave();
+        if (started) goToStartScreen();
+      }
+    }
+
+    function applySnapshot(s) {
+      if (!net.started) {
+        net.started = true;
+        const inst = bootstrap.Modal.getInstance(document.getElementById('lobbyModal'));
+        if (inst) inst.hide();
+        document.getElementById('startScreen').classList.add('d-none');
+        updateNetUI();
+      }
+      const prevPhase = state.phase;
+      const prevHand = state.players[0] ? state.players[0].hand.map(c => c.id).join(',') : '';
+
+      settings.playerCount = s.n;
+      settings.pairRule = s.pairRule;
+      settings.winMode = s.winMode;
+
+      state.players = s.players.map((p, j) => ({
+        id: j,
+        name: p.name,
+        customName: p.name,
+        isHuman: p.isHuman,
+        wins: p.wins,
+        balance: p.balance,
+        hand: p.hand.map((c, k) => c || { id: -(j * 100 + k + 1), rank: '?', suit: '?', color: 'black' }),
+        openCards: p.openCards,
+        droppedPairs: p.droppedPairs,
+        reachedOneSeq: p.reachedOneSeq
+      }));
+      state.round = s.round;
+      state.phase = s.phase;
+      state.dealerIndex = s.dealer;
+      state.currentPlayer = s.current;
+      state.deck = new Array(s.deckCount).fill(null);
+      state.activeOpenCard = s.activeOpenCard;
+      state.activeOpenOwner = s.activeOpenOwner;
+      state.activeActor = s.activeActor;
+      state.actionTags = s.actionTags || {};
+      state.winnerIdx = s.winnerIdx;
+      state.dealCounts = s.dealCounts;
+      state.roundBet = s.roundBet;
+
+      const newHand = state.players[0].hand.map(c => c.id).join(',');
+      if (newHand !== prevHand || prevPhase !== s.phase) state.selectedIndices = [];
+
+      const sig = s.n + '|' + s.players.map(p => p.name).join('|');
+      if (sig !== net.layoutSig) {
+        net.layoutSig = sig;
+        renderOpponentsLayout();
+      }
+      document.getElementById('humanName').textContent = state.players[0].name;
+      document.getElementById('roundBadge').textContent = t('roundBadge', s.round);
+      updateRuleBadge();
+      document.getElementById('statusBanner').textContent = s.status || '';
+
+      wallet.human = state.players[0].balance;
+      saveWallet();
+
+      if (s.phase === 'GAME_OVER' && s.result) {
+        const r = s.result;
+        if (r.kind === 'win') {
+          document.getElementById('winnerTitle').textContent = t('winTitle', getPlayerName(r.winnerIdx));
+          document.getElementById('winnerReason').textContent = r.reason;
+          document.getElementById('nextDealerNote').textContent = t('winNextDealer', getPlayerName(r.dealer));
+        } else {
+          document.getElementById('winnerTitle').textContent = t('drawTitle');
+          document.getElementById('winnerReason').textContent = r.reason;
+          document.getElementById('nextDealerNote').textContent = t('drawNextDealer', getPlayerName(r.dealer));
+        }
+        renderMoneyResult(r.delta);
+        if (prevPhase !== 'GAME_OVER') {
+          showResultPanel();
+          playSound('win');
+          if (r.kind === 'win') launchConfetti(r.winnerIdx);
+        }
+      } else if (prevPhase === 'GAME_OVER') {
+        hideResultPanel();
+        clearConfetti();
+      }
+
+      renderAll();
+    }
+
+    // =========================================================
+    // VOICE CHAT (WebRTC audio, full mesh between the humans)
+    // Everybody always listens; speaking = turn the mic on.
+    // =========================================================
+    const voice = { stream: null, micOn: false, spkOn: true, out: {}, audio: {} };
+
+    function voiceOtherPeers() {
+      const me = net.peer ? net.peer.id : null;
+      return (net.peerIds || []).filter(id => id && id !== me);
+    }
+
+    function voiceBindPeer(peer) {
+      peer.on('call', call => {
+        if (!net.role) return;
+        try { call.answer(); } catch (e) { return; }
+        call.on('stream', remote => voiceAttach(call.peer, remote));
+        call.on('close', () => voiceDetach(call.peer));
+        call.on('error', () => voiceDetach(call.peer));
+      });
+    }
+
+    function voiceAttach(peerId, stream) {
+      voiceDetach(peerId);
+      const a = document.createElement('audio');
+      a.autoplay = true;
+      a.srcObject = stream;
+      a.muted = !voice.spkOn;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      voice.audio[peerId] = a;
+      try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    }
+
+    function voiceDetach(peerId) {
+      const a = voice.audio[peerId];
+      if (a) { try { a.srcObject = null; } catch (e) {} a.remove(); delete voice.audio[peerId]; }
+    }
+
+    function voiceCallAll() {
+      if (!voice.micOn || !voice.stream || !net.peer) return;
+      voiceOtherPeers().forEach(id => {
+        if (voice.out[id]) return;
+        try {
+          const call = net.peer.call(id, voice.stream);
+          if (!call) return;
+          voice.out[id] = call;
+          const drop = () => { if (voice.out[id] === call) delete voice.out[id]; };
+          call.on('close', drop);
+          call.on('error', drop);
+        } catch (e) {}
+      });
+    }
+
+    async function voiceToggleMic() {
+      if (!net.role) return;
+      if (voice.micOn) { voiceStopMic(); netToast(t('voiceMicStopped')); return; }
+      try {
+        voice.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch (e) {
+        netToast(t('voiceMicDenied'));
+        return;
+      }
+      if (!net.role) { voice.stream.getTracks().forEach(tr => tr.stop()); voice.stream = null; return; }
+      voice.micOn = true;
+      voiceCallAll();
+      updateVoiceButtons();
+      netToast(t('voiceMicStarted'));
+    }
+
+    function voiceStopMic() {
+      Object.keys(voice.out).forEach(id => { try { voice.out[id].close(); } catch (e) {} });
+      voice.out = {};
+      if (voice.stream) { voice.stream.getTracks().forEach(tr => tr.stop()); voice.stream = null; }
+      voice.micOn = false;
+      updateVoiceButtons();
+    }
+
+    function voiceToggleSpeaker() {
+      voice.spkOn = !voice.spkOn;
+      Object.values(voice.audio).forEach(a => { a.muted = !voice.spkOn; });
+      updateVoiceButtons();
+    }
+
+    function voiceCleanup() {
+      voiceStopMic();
+      Object.keys(voice.audio).forEach(voiceDetach);
+      voice.spkOn = true;
+    }
+
+    function updateVoiceButtons() {
+      const mic = document.getElementById('btnMic');
+      if (mic) { mic.classList.toggle('active', voice.micOn); mic.textContent = voice.micOn ? '🎤' : '🎤'; mic.style.opacity = voice.micOn ? '1' : '0.7'; }
+      const spk = document.getElementById('btnSpk');
+      if (spk) { spk.classList.toggle('active', voice.spkOn); spk.textContent = voice.spkOn ? '🔊' : '🔇'; }
+      document.querySelectorAll('.btn-mic').forEach(b => {
+        b.textContent = voice.micOn ? t('voiceMicOn') : t('voiceMicOff');
+        b.classList.toggle('btn-success', voice.micOn);
+        b.classList.toggle('btn-outline-success', !voice.micOn);
+      });
+    }
+
+    function updateNetUI() {
+      const on = !!(net.role && net.started);
+      document.querySelectorAll('.net-only').forEach(el => el.classList.toggle('d-none', !on));
+      if (!on) {
+        const panel = document.getElementById('chatPanel');
+        if (panel) panel.classList.add('d-none');
+      }
+      updateVoiceButtons();
+    }
+
+    // =========================================================
+    // CHAT: text messages + stickers (relayed by the host)
+    // =========================================================
+    const STICKER_DEFS = [
+      { id: 'fire',  e: '🔥', c: ['#f97316', '#dc2626'], km: 'ឆេះហើយ!',      en: 'On fire!' },
+      { id: 'nice',  e: '👍', c: ['#22c55e', '#15803d'], km: 'ល្អណាស់!',      en: 'Nice!' },
+      { id: 'wow',   e: '😮', c: ['#a855f7', '#6d28d9'], km: 'អស្ចារ្យ!',     en: 'Wow!' },
+      { id: 'lol',   e: '😂', c: ['#facc15', '#d97706'], km: 'ហាហា',          en: 'LOL' },
+      { id: 'sad',   e: '😭', c: ['#38bdf8', '#2563eb'], km: 'ចាញ់ហើយ...',    en: 'I lost...' },
+      { id: 'angry', e: '😡', c: ['#f87171', '#b91c1c'], km: 'ខឹងហើយ!',      en: 'Angry!' },
+      { id: 'cool',  e: '😎', c: ['#2dd4bf', '#0f766e'], km: 'ស្រួលបួល',      en: 'Easy!' },
+      { id: 'think', e: '🤔', c: ['#94a3b8', '#475569'], km: 'គិតសិន...',     en: 'Thinking...' },
+      { id: 'hurry', e: '⏰', c: ['#f472b6', '#be185d'], km: 'ប្រញាប់ឡើង!',   en: 'Hurry up!' },
+      { id: 'money', e: '💰', c: ['#fde047', '#ca8a04'], km: 'បង់លុយមក!',     en: 'Pay up!' },
+      { id: 'luck',  e: '🍀', c: ['#4ade80', '#15803d'], km: 'សំណាងល្អ',      en: 'Good luck' },
+      { id: 'party', e: '🥳', c: ['#e879f9', '#a21caf'], km: 'អបអរសាទរ!',     en: 'Congrats!' },
+      { id: 'sorry', e: '🙏', c: ['#818cf8', '#4338ca'], km: 'សុំទោស',        en: 'Sorry' },
+      { id: 'clap',  e: '👏', c: ['#fb923c', '#c2410c'], km: 'ទះដៃ!',         en: 'Bravo!' },
+      { id: 'love',  e: '😍', c: ['#fb7185', '#be123c'], km: 'ស្រលាញ់!',      en: 'Love it!' },
+      { id: 'sleep', e: '😴', c: ['#64748b', '#1e293b'], km: 'ងងុយដេក',       en: 'Sleepy' },
+      { id: 'eat',   e: '🃏', c: ['#ef4444', '#7f1d1d'], km: 'ខ្ញុំស៊ី!',     en: 'I eat it!' },
+      { id: 'noeat', e: '🙅', c: ['#64748b', '#334155'], km: 'អត់ស៊ីទេ',      en: 'No eat' },
+      { id: 'win',   e: '🏆', c: ['#fcd34d', '#b45309'], km: 'ខ្ញុំឈ្នះ!',    en: 'I win!' },
+      { id: 'one',   e: '☝️', c: ['#06b6d4', '#0e7490'], km: 'សល់ ១ សន្លឹក!', en: 'One left!' }
+    ];
+    const PHRASE_DEFS = [
+      { id: 'hi',     km: 'សួស្ដីទាំងអស់គ្នា! 👋',            en: 'Hello everyone! 👋' },
+      { id: 'gl',     km: 'សំណាងល្អទាំងអស់គ្នា! 🍀',          en: 'Good luck everyone! 🍀' },
+      { id: 'gg',     km: 'លេងបានល្អណាស់! 👏',                en: 'Well played! 👏' },
+      { id: 'hurry',  km: 'ប្រញាប់ឡើងបន្តិច! ⏰',              en: 'Hurry up a bit! ⏰' },
+      { id: 'wait',   km: 'សូមរង់ចាំបន្តិច...',               en: 'Please wait a moment...' },
+      { id: 'ate',    km: 'ខ្ញុំស៊ីបានហើយ! 😎',               en: 'I got it! 😎' },
+      { id: 'noeat',  km: 'ខ្ញុំអត់មានបៀរស៊ីទេ',               en: "I can't eat that one" },
+      { id: 'one',    km: 'ខ្ញុំសល់ ១ សន្លឹកហើយ! ☝️',        en: 'I have one card left! ☝️' },
+      { id: 'again',  km: 'លេងម្ដងទៀតទេ? 🃏',                 en: 'Play again? 🃏' },
+      { id: 'lucky',  km: 'អ្នកសំណាងណាស់! 😮',                en: 'You are so lucky! 😮' },
+      { id: 'sorry',  km: 'សុំទោសណា 🙏',                       en: 'Sorry 🙏' },
+      { id: 'thanks', km: 'អរគុណច្រើន! 😊',                   en: 'Thank you! 😊' },
+      { id: 'brb',    km: 'ខ្ញុំទៅបន្តិច សូមរង់ចាំខ្ញុំផង',    en: 'Be right back' },
+      { id: 'bye',    km: 'លាសិនហើយ ជួបគ្នាម្ដងទៀត! 👋',       en: 'Bye, see you again! 👋' }
+    ];
+    const lt = o => (o && (o[settings.lang] || o.km)) || '';
+    const stickerDef = id => STICKER_DEFS.find(x => x.id === id);
+    const phraseDef = id => PHRASE_DEFS.find(x => x.id === id);
+    const hashHue = str => { let h = 0; for (const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+    const chat = { log: [], unread: 0, lastSent: 0, seatTimes: {} };
+
+    function chatReset() {
+      chat.log = [];
+      chat.unread = 0;
+      chat.seatTimes = {};
+      chatRenderLog();
+      document.querySelectorAll('.chat-bubble').forEach(b => b.remove());
+      chatUpdateBadge();
+    }
+
+    function chatBuildPickers() {
+      const grid = document.getElementById('chatStickers');
+      const list = document.getElementById('chatPhrases');
+      if (!grid || !list) return;
+      grid.innerHTML = '';
+      STICKER_DEFS.forEach(def => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'stk-tile';
+        b.style.background = `linear-gradient(135deg, ${def.c[0]}, ${def.c[1]})`;
+        b.innerHTML = '<span class="e"></span><span class="t"></span>';
+        b.querySelector('.e').textContent = def.e;
+        b.querySelector('.t').textContent = lt(def);
+        b.addEventListener('click', () => chatSend('sticker', def.id));
+        grid.appendChild(b);
+      });
+      list.innerHTML = '';
+      PHRASE_DEFS.forEach(def => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'phrase-chip';
+        b.textContent = lt(def);
+        b.addEventListener('click', () => chatSend('phrase', def.id));
+        list.appendChild(b);
+      });
+    }
+
+    function chatSwitchTab(tab) {
+      const st = tab === 'stickers';
+      document.getElementById('chatStickers').classList.toggle('d-none', !st);
+      document.getElementById('chatPhrases').classList.toggle('d-none', st);
+      document.getElementById('tabStickers').classList.toggle('active', st);
+      document.getElementById('tabPhrases').classList.toggle('active', !st);
+    }
+
+    function buildStickerEl(id) {
+      const def = stickerDef(id);
+      const el = document.createElement('div');
+      el.className = 'sticker-card';
+      if (!def) { el.textContent = '?'; return el; }
+      el.style.background = `linear-gradient(135deg, ${def.c[0]}, ${def.c[1]})`;
+      const e = document.createElement('span');
+      e.className = 'stk-e';
+      e.textContent = def.e;
+      const tx = document.createElement('span');
+      tx.className = 'stk-t';
+      tx.textContent = lt(def);
+      el.appendChild(e);
+      el.appendChild(tx);
+      return el;
+    }
+
+    function chatMsgText(msg) {
+      if (msg.kind === 'phrase') { const d = phraseDef(msg.v); return d ? lt(d) : ''; }
+      return msg.v;
+    }
+
+    function chatRenderRow(msg) {
+      const me = msg.seat === 0;
+      const row = document.createElement('div');
+      row.className = 'chat-msg' + (me ? ' me' : '');
+      const ava = document.createElement('div');
+      ava.className = 'chat-ava';
+      ava.textContent = String(msg.name || '?').trim().charAt(0).toUpperCase();
+      ava.style.background = `hsl(${hashHue(msg.name)}, 58%, 40%)`;
+      const body = document.createElement('div');
+      body.className = 'chat-body';
+      const nm = document.createElement('div');
+      nm.className = 'chat-name';
+      nm.textContent = msg.name;
+      body.appendChild(nm);
+      if (msg.kind === 'sticker') {
+        body.appendChild(buildStickerEl(msg.v));
+      } else {
+        const tx = document.createElement('div');
+        tx.className = 'chat-text';
+        tx.textContent = chatMsgText(msg);
+        body.appendChild(tx);
+      }
+      row.appendChild(ava);
+      row.appendChild(body);
+      return row;
+    }
+
+    function chatRenderLog() {
+      const log = document.getElementById('chatLog');
+      if (!log) return;
+      log.innerHTML = '';
+      if (!chat.log.length) {
+        const e = document.createElement('div');
+        e.className = 'chat-empty';
+        e.textContent = t('chatEmpty');
+        log.appendChild(e);
+        return;
+      }
+      chat.log.forEach(m => log.appendChild(chatRenderRow(m)));
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function chatToggle() {
+      const panel = document.getElementById('chatPanel');
+      const open = panel.classList.contains('d-none');
+      panel.classList.toggle('d-none', !open);
+      if (open) {
+        chat.unread = 0;
+        chatUpdateBadge();
+        chatRenderLog();
+        const inp = document.getElementById('chatInput');
+        if (inp) inp.placeholder = t('chatPlaceholder');
+      }
+    }
+
+    function chatUpdateBadge() {
+      const b = document.getElementById('chatBadge');
+      if (!b) return;
+      b.textContent = chat.unread > 9 ? '9+' : String(chat.unread);
+      b.classList.toggle('d-none', chat.unread === 0);
+    }
+
+    function chatSendText() {
+      const inp = document.getElementById('chatInput');
+      const v = inp.value.trim().slice(0, 120);
+      if (!v) return;
+      inp.value = '';
+      chatSend('text', v);
+    }
+
+    function chatSend(kind, v) {
+      if (!net.role || !net.started) return;
+      const now = Date.now();
+      if (now - chat.lastSent < 500) return;
+      chat.lastSent = now;
+      if (net.role === 'guest') {
+        try { net.hostConn.send({ t: 'chat', kind: kind, v: v }); } catch (e) {}
+      } else {
+        netHandleChat(0, { kind: kind, v: v });
+      }
+    }
+
+    // host: validate, rate-limit, then relay to everybody (seat numbers rotated per guest)
+    function netHandleChat(seat, m) {
+      if (net.role !== 'host' || !net.started || !state.players[seat]) return;
+      const kind = (m.kind === 'sticker' || m.kind === 'phrase') ? m.kind : 'text';
+      let v = String(m.v === undefined ? '' : m.v);
+      if (kind === 'sticker') { if (!stickerDef(v)) return; }
+      else if (kind === 'phrase') { if (!phraseDef(v)) return; }
+      else { v = v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120); if (!v) return; }
+      const now = Date.now();
+      const times = (chat.seatTimes[seat] || []).filter(x => now - x < 5000);
+      if (times.length >= 6) return;
+      times.push(now);
+      chat.seatTimes[seat] = times;
+      const name = state.players[seat].name;
+      const N = settings.playerCount;
+      chatDeliver({ seat: seat, name: name, kind: kind, v: v });
+      net.guests.forEach((g, k) => {
+        if (!g.active) return;
+        try { g.conn.send({ t: 'chatmsg', seat: (seat - (k + 1) + N) % N, name: name, kind: kind, v: v }); } catch (e) {}
+      });
+    }
+
+    function chatDeliver(msg) {
+      chat.log.push(msg);
+      if (chat.log.length > 60) chat.log.shift();
+      const log = document.getElementById('chatLog');
+      if (log) {
+        const empty = log.querySelector('.chat-empty');
+        if (empty) empty.remove();
+        log.appendChild(chatRenderRow(msg));
+        while (log.childElementCount > 60) log.removeChild(log.firstChild);
+        log.scrollTop = log.scrollHeight;
+      }
+      const panel = document.getElementById('chatPanel');
+      if (panel && panel.classList.contains('d-none')) {
+        chat.unread += 1;
+        chatUpdateBadge();
+      }
+      chatShowBubble(msg);
+    }
+
+    function chatShowBubble(msg) {
+      const seatEl = document.getElementById(`seat-${msg.seat}`);
+      if (!seatEl) return;
+      const box = seatEl.querySelector('.player-card-box') || seatEl;
+      const r = box.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.className = 'chat-bubble' + (msg.kind === 'sticker' ? ' sticker' : '');
+      if (msg.kind === 'sticker') {
+        el.appendChild(buildStickerEl(msg.v));
+      } else {
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = msg.name + ':';
+        el.appendChild(who);
+        el.appendChild(document.createTextNode(chatMsgText(msg)));
+      }
+      const below = r.top < 90;
+      if (below) el.classList.add('below');
+      el.style.left = Math.max(70, Math.min(window.innerWidth - 70, r.left + r.width / 2)) + 'px';
+      el.style.top = (below ? r.bottom + 6 : r.top - 6) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), msg.kind === 'sticker' ? 3800 : 5000);
+    }
+
+    function startNextRound() {
+      hideResultPanel();
+      state.round += 1;
+      startRound(true);
+    }
+
+    function startNewMatchFromMenu() {
+      if (net.role === 'guest') { netToast(t('hostOnly')); return; }
+      const modalEl = document.getElementById('menuModal');
+      const inst = bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+      state.round = 1;
+      state.dealerIndex = 0;
+      startRound(false);
+    }
+
+    // =========================================================
+    // HUMAN CARD INTERACTIONS
+    // =========================================================
+    function onHumanCardClick(idx) {
+      const p = state.players[0];
+
+      if (state.phase === 'DROP_PAIRS') {
+        const pos = state.selectedIndices.indexOf(idx);
+        if (pos !== -1) {
+          state.selectedIndices.splice(pos, 1);
+        } else {
+          if (state.selectedIndices.length >= 2) state.selectedIndices.shift();
+          state.selectedIndices.push(idx);
+        }
+        if (state.selectedIndices.length === 2) {
+          const [a, b] = state.selectedIndices;
+          if (isPair(p.hand[a], p.hand[b])) {
+            humanDropSelectedPair();
+            return;
+          }
+        }
+        renderAll();
+      } else if ((state.phase === 'DEALER_DISCARD' || state.phase === 'DISCARD_AFTER_EAT') && state.currentPlayer === 0) {
+        if (state.selectedIndices[0] === idx) {
+          humanConfirmDiscardOne();
+          return;
+        }
+        state.selectedIndices = [idx];
+        renderAll();
+      } else if ((state.phase === 'CLAIM_PROMPT' || state.phase === 'CHECK_DRAWN_CARD' || state.phase === 'PRIORITY_PROMPT') && state.currentPlayer === 0) {
+        if (isPair(p.hand[idx], state.activeOpenCard)) {
+          humanClickEat();
+        }
+      }
+    }
+
+    // =========================================================
+    // RENDERING
+    // =========================================================
+    function renderAll() {
+      if (!state.players.length) return;
+      document.getElementById('deckCount').textContent = state.deck.length;
+      const deckStack = document.getElementById('deckStack');
+      deckStack.classList.toggle('can-draw', state.currentPlayer === 0 && state.phase === 'WAIT_FLIP');
+
+      for (let i = 0; i < settings.playerCount; i++) {
+        const p = state.players[i];
+        const seatEl = document.getElementById(`seat-${i}`);
+        if (seatEl) {
+          seatEl.classList.toggle('is-winner', state.phase === 'GAME_OVER' && state.winnerIdx === i);
+          seatEl.classList.toggle('is-turn', state.currentPlayer === i && state.phase !== 'GAME_OVER' && state.phase !== 'DROP_PAIRS');
+        }
+
+        const slotEl = document.getElementById(`openSlot-${i}`);
+        if (slotEl) {
+          const isCurrentActive = state.activeOpenOwner === i && state.activeOpenCard !== null;
+          slotEl.classList.toggle('is-active-open', isCurrentActive);
+          slotEl.classList.toggle('has-card', p.openCards.length > 0);
+          if (p.openCards.length > 0) {
+            // Keep every dropped/opened card in front of its player (fanned; latest on top)
+            const n = p.openCards.length;
+            const step = Math.max(8, Math.min(20, Math.floor(150 / n)));
+            slotEl.style.setProperty('--step', step + 'px');
+            const countTag = n > 1 ? `<span class="open-slot-count">${n}</span>` : '';
+            slotEl.innerHTML = countTag + p.openCards.map(c => buildCardHTML(c, 'open-size')).join('');
+          } else {
+            slotEl.innerHTML = '';
+          }
+        }
+
+        const trayEl = document.getElementById(`pairsTray-${i}`);
+        if (trayEl) {
+          trayEl.innerHTML = buildPairsTrayHTML(p.droppedPairs);
+        }
+
+        const tagEl = document.getElementById(`actionTag-${i}`);
+        if (tagEl) {
+          const tg = state.actionTags[i];
+          const key = tg === 'eat' ? 'tagShowEat' : tg === 'pass' ? 'tagShowPass' : null;
+          const sig = key || '';
+          if (tagEl.dataset.sig !== sig + settings.lang) {
+            tagEl.dataset.sig = sig + settings.lang;
+            tagEl.textContent = key ? t(key) : '';
+            tagEl.className = 'action-tag' + (tg === 'eat' ? ' tag-yes' : tg === 'pass' ? ' tag-no' : '');
+          }
+        }
+
+        if (i > 0) {
+          const dealerBadge = document.getElementById(`dealerBadge-${i}`);
+          if (dealerBadge) dealerBadge.classList.toggle('d-none', state.dealerIndex !== i);
+
+          const oneLeft = document.getElementById(`oneLeft-${i}`);
+          if (oneLeft) oneLeft.classList.toggle('d-none', p.hand.length !== 1);
+
+          const fanEl = document.getElementById(`botFan-${i}`);
+          if (fanEl) {
+            if (state.phase === 'GAME_OVER') {
+              fanEl.className = 'reveal-fan';
+              fanEl.innerHTML = p.hand.length
+                ? p.hand.map(c => buildCardHTML(c, 'pair-size')).join('')
+                : `<span class="reveal-empty">${t('handEmpty')}</span>`;
+            } else {
+              fanEl.className = 'mini-fan';
+              let backs = '';
+              const shownN = state.phase === 'DEALING' ? (state.dealCounts[i] || 0) : p.hand.length;
+              for (let c = 0; c < shownN; c++) backs += `<div class="mini-back"></div>`;
+              fanEl.innerHTML = backs + `<span class="ms-2 small text-light opacity-75">(${shownN})</span>`;
+            }
+          }
+        }
+      }
+
+      const human = state.players[0];
+      document.getElementById('humanDealerBadge').classList.toggle('d-none', state.dealerIndex !== 0);
+      document.getElementById('humanOneLeftBadge').classList.toggle('d-none', human.hand.length !== 1);
+
+      const handEl = document.getElementById('humanHand');
+      const canMatchActive =
+        state.currentPlayer === 0 &&
+        (state.phase === 'CLAIM_PROMPT' || state.phase === 'CHECK_DRAWN_CARD' || state.phase === 'PRIORITY_PROMPT') &&
+        state.activeOpenCard !== null;
+
+      const humanShown = state.phase === 'DEALING' ? human.hand.slice(0, state.dealCounts[0] || 0) : human.hand;
+      handEl.innerHTML = humanShown.map((card, idx) => {
+        const isSelected = state.selectedIndices.includes(idx);
+        const isMatch = canMatchActive && isPair(card, state.activeOpenCard);
+        const classes = ['interactive'];
+        if (isSelected) classes.push('selected');
+        if (isMatch) classes.push('match-highlight');
+        return `<div onclick="onHumanCardClick(${idx})">${buildCardHTML(card, classes.join(' '))}</div>`;
+      }).join('');
+
+      const btnDropPair = document.getElementById('btnDropSelectedPair');
+      const btnDropAll = document.getElementById('btnDropAllPairs');
+      const btnDiscardOne = document.getElementById('btnDiscardOne');
+      const btnEat = document.getElementById('btnEat');
+      const btnPass = document.getElementById('btnPass');
+
+      const inDropPairs = state.phase === 'DROP_PAIRS';
+      const humanHasPairs = hasAnyPair(human.hand);
+      btnDropPair.classList.toggle('d-none', !(inDropPairs && humanHasPairs));
+      btnDropAll.classList.toggle('d-none', !(inDropPairs && humanHasPairs));
+      btnDropPair.disabled = state.selectedIndices.length !== 2;
+
+      const inDiscardOne = (state.phase === 'DEALER_DISCARD' || state.phase === 'DISCARD_AFTER_EAT') && state.currentPlayer === 0;
+      btnDiscardOne.classList.toggle('d-none', !inDiscardOne);
+      btnDiscardOne.disabled = state.selectedIndices.length !== 1;
+
+      const inPriorityPrompt = state.phase === 'PRIORITY_PROMPT' && state.currentPlayer === 0;
+      const inHumanChoice = state.currentPlayer === 0 && (state.phase === 'CLAIM_PROMPT' || state.phase === 'CHECK_DRAWN_CARD' || state.phase === 'WAIT_FLIP');
+
+      btnEat.classList.toggle('d-none', inDropPairs || inDiscardOne);
+      btnPass.classList.toggle('d-none', inDropPairs || inDiscardOne);
+
+      const hasMatch = state.activeOpenCard && findMatchIndexForCard(human.hand, state.activeOpenCard) !== -1;
+
+      if (inPriorityPrompt) {
+        btnEat.disabled = false;
+        btnEat.classList.add('priority-win');
+        btnEat.innerHTML = t('btnEatPriority');
+        btnPass.disabled = false;
+        btnPass.innerHTML = t('btnPass');
+      } else {
+        btnEat.classList.remove('priority-win');
+        btnEat.innerHTML = t('btnEat');
+        btnEat.disabled = !(inHumanChoice && state.phase !== 'WAIT_FLIP' && hasMatch);
+        btnPass.disabled = !inHumanChoice;
+        btnPass.innerHTML = state.phase === 'WAIT_FLIP' ? t('btnPassFlip') : t('btnPass');
+      }
+
+      updateMoneyUI();
+      renderScoreboard();
+      netScheduleBroadcast();
+    }
+
+
+    // =========================================================
+    // CARD THEMES (back + face), saved on this device only
+    // =========================================================
+    function backPattern(kind, c) {
+      switch (kind) {
+        case 'dots':    return { img: `radial-gradient(circle, ${c} 1.6px, transparent 2.2px)`, size: '9px 9px' };
+        case 'diamond': return { img: `repeating-linear-gradient(60deg, ${c} 0 2px, transparent 2px 9px), repeating-linear-gradient(-60deg, ${c} 0 2px, transparent 2px 9px)`, size: 'auto' };
+        case 'rings':   return { img: `repeating-radial-gradient(circle at 50% 50%, ${c} 0 2px, transparent 2px 8px)`, size: 'auto' };
+        case 'stripes': return { img: `repeating-linear-gradient(90deg, ${c} 0 3px, transparent 3px 9px)`, size: 'auto' };
+        default:        return { img: `repeating-linear-gradient(45deg, ${c} 0 2px, transparent 2px 8px), repeating-linear-gradient(-45deg, ${c} 0 2px, transparent 2px 8px)`, size: 'auto' };
+      }
+    }
+    const CARD_BACKS = {
+      ruby:     { base: '#7f1d1d', line: 'rgba(245,200,76,0.26)',  glyph: '❖', glyphColor: '#f5c84c', pat: 'cross' },
+      sapphire: { base: '#1e3a8a', line: 'rgba(147,197,253,0.4)',  glyph: '✦', glyphColor: '#bfdbfe', pat: 'dots' },
+      emerald:  { base: '#14532d', line: 'rgba(134,239,172,0.3)',  glyph: '♣', glyphColor: '#bbf7d0', pat: 'diamond' },
+      royal:    { base: '#4c1d95', line: 'rgba(253,230,138,0.3)',  glyph: '♛', glyphColor: '#fde68a', pat: 'rings' },
+      onyx:     { base: '#0f172a', line: 'rgba(148,163,184,0.3)',  glyph: '♠', glyphColor: '#e2e8f0', pat: 'stripes' },
+      sunset:   { base: '#9a3412', line: 'rgba(254,215,170,0.35)', glyph: '☀', glyphColor: '#fed7aa', pat: 'cross' }
+    };
+    const CARD_FACES = ['classic', 'ivory', 'night', 'gold'];
+
+    function backVars(key) {
+      const b = CARD_BACKS[key] || CARD_BACKS.ruby;
+      const pt = backPattern(b.pat, b.line);
+      return {
+        '--back-base': b.base,
+        '--back-img': pt.img,
+        '--back-size': pt.size,
+        '--back-glyph': `'${b.glyph}'`,
+        '--back-glyph-color': b.glyphColor
+      };
+    }
+
+    function applyCardTheme() {
+      if (!CARD_BACKS[settings.cardBack]) settings.cardBack = 'ruby';
+      if (!CARD_FACES.includes(settings.cardFace)) settings.cardFace = 'classic';
+      const root = document.documentElement;
+      const vars = backVars(settings.cardBack);
+      Object.keys(vars).forEach(k => root.style.setProperty(k, vars[k]));
+      CARD_FACES.forEach(f => root.classList.remove('face-' + f));
+      root.classList.add('face-' + settings.cardFace);
+    }
+
+    function renderCardPickers() {
+      const bp = document.getElementById('backPicker');
+      const fp = document.getElementById('facePicker');
+      if (!bp || !fp) return;
+      const bn = t('cardBackNames');
+      const fn = t('cardFaceNames');
+      bp.innerHTML = '';
+      Object.keys(CARD_BACKS).forEach(key => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch' + (settings.cardBack === key ? ' selected' : '');
+        const vars = backVars(key);
+        Object.keys(vars).forEach(k => b.style.setProperty(k, vars[k]));
+        b.innerHTML = '<div class="card-back"></div><span></span>';
+        b.querySelector('span').textContent = bn[key];
+        b.addEventListener('click', () => pickCardBack(key));
+        bp.appendChild(b);
+      });
+      fp.innerHTML = '';
+      const demo = { id: -1, rank: 'A', suit: '♠', color: 'black' };
+      CARD_FACES.forEach(key => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch face-' + key + (settings.cardFace === key ? ' selected' : '');
+        b.innerHTML = buildCardHTML(demo, 'open-size') + '<span></span>';
+        b.querySelector('span').textContent = fn[key];
+        b.addEventListener('click', () => pickCardFace(key));
+        fp.appendChild(b);
+      });
+      const pv = document.getElementById('cardPreview');
+      if (pv) {
+        pv.innerHTML = buildCardHTML({ id: -2, rank: 'K', suit: '♥', color: 'red' }) +
+                       buildCardHTML({ id: -3, rank: 'A', suit: '♠', color: 'black' }) +
+                       '<div class="card-back"></div>';
+      }
+    }
+
+    function pickCardBack(key) {
+      settings.cardBack = key;
+      try { localStorage.setItem('sikou_back', key); } catch (e) {}
+      applyCardTheme();
+      renderCardPickers();
+    }
+    function pickCardFace(key) {
+      settings.cardFace = key;
+      try { localStorage.setItem('sikou_face', key); } catch (e) {}
+      applyCardTheme();
+      renderCardPickers();
+    }
+
+    function renderMoneyResult(delta) {
+      const el = document.getElementById('moneyResult');
+      if (!el) return;
+      if (delta > 0) {
+        el.textContent = t('moneyWon', formatMoney(delta));
+        el.className = 'fw-bold mb-2 money-win';
+      } else if (delta < 0) {
+        el.textContent = t('moneyLost', formatMoney(-delta));
+        el.className = 'fw-bold mb-2 money-lose';
+      } else {
+        el.textContent = t('moneyNone');
+        el.className = 'fw-bold mb-2 opacity-75';
+      }
+    }
+
+    function updateMoneyUI() {
+      const wp = document.getElementById('walletPill');
+      if (wp) wp.textContent = '💰 ' + formatMoney(wallet.human);
+      const hm = document.getElementById('humanMoney');
+      if (hm) hm.textContent = formatMoney(wallet.human);
+      for (let i = 1; i < state.players.length; i++) {
+        const el = document.getElementById(`money-${i}`);
+        if (el) el.textContent = '💰 ' + formatMoney(state.players[i].balance);
+      }
+    }
+
+    // ---------- Daily spin wheel ----------
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function canSpinToday() {
+      try { return localStorage.getItem('sikou_spin_date') !== todayKey(); }
+      catch (e) { return !spunThisSession; }
+    }
+    function buildWheel() {
+      const wheel = document.getElementById('wheel');
+      const colors = ['#b91c1c', '#1d4ed8', '#15803d', '#a16207', '#7e22ce', '#0e7490'];
+      const seg = 360 / WHEEL_PRIZES.length;
+      const stops = WHEEL_PRIZES.map((_, i) => `${colors[i]} ${i * seg}deg ${(i + 1) * seg}deg`).join(', ');
+      wheel.style.background = `conic-gradient(${stops})`;
+      wheel.innerHTML = WHEEL_PRIZES.map((pz, i) =>
+        `<div class="wheel-label" style="transform: rotate(${i * seg + seg / 2}deg)"><span>${(pz / 1000)}K</span></div>`
+      ).join('');
+    }
+    function refreshSpinUI() {
+      const btn = document.getElementById('btnSpin');
+      const res = document.getElementById('spinResult');
+      if (!btn || wheelSpinning) return;
+      if (net.role) {
+        btn.disabled = true;
+        btn.textContent = t('spinBtnDone');
+        res.className = 'fw-bold mb-2';
+        res.textContent = t('spinOnlineBlocked');
+        return;
+      }
+      const can = canSpinToday();
+      btn.disabled = !can;
+      btn.textContent = can ? t('spinBtn') : t('spinBtnDone');
+      res.className = 'fw-bold mb-2';
+      res.textContent = can ? t('spinReady') : t('spinDone');
+    }
+    function pickPrizeIndex() {
+      const total = WHEEL_WEIGHTS.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < WHEEL_WEIGHTS.length; i++) {
+        r -= WHEEL_WEIGHTS[i];
+        if (r < 0) return i;
+      }
+      return 0;
+    }
+    function doSpin() {
+      if (net.role) return;
+      if (wheelSpinning || !canSpinToday()) return;
+      wheelSpinning = true;
+      spunThisSession = true;
+      try { localStorage.setItem('sikou_spin_date', todayKey()); } catch (e) {}
+
+      const btn = document.getElementById('btnSpin');
+      const res = document.getElementById('spinResult');
+      btn.disabled = true;
+      btn.textContent = t('spinning');
+      res.className = 'fw-bold mb-2';
+      res.textContent = '';
+
+      const idx = pickPrizeIndex();
+      const prize = WHEEL_PRIZES[idx];
+      const seg = 360 / WHEEL_PRIZES.length;
+      const jitter = (Math.random() - 0.5) * (seg * 0.6);
+      const base = (360 - (idx * seg + seg / 2) + jitter + 720) % 360;
+      const delta = (base - (wheelRot % 360) + 360) % 360;
+      wheelRot += 360 * 5 + delta;
+      document.getElementById('wheel').style.transform = `rotate(${wheelRot}deg)`;
+
+      // Credit immediately so closing the window mid-spin never loses the prize
+      wallet.human += prize;
+      if (state.players[0]) state.players[0].balance = wallet.human;
+      saveWallet();
+
+      setTimeout(() => {
+        wheelSpinning = false;
+        res.className = 'fw-bold mb-2 money-win';
+        res.textContent = t('spinWon', formatMoney(prize));
+        btn.textContent = t('spinBtnDone');
+        playSound('win');
+        updateMoneyUI();
+      }, 4300);
+    }
+
+    function renderScoreboard() {
+      const list = document.getElementById('scoreboardList');
+      if (!list) return;
+      list.innerHTML = state.players
+        .map(p => `<div class="d-flex justify-content-between py-1 border-bottom border-white border-opacity-10">
+          <span>${p.name} ${p.id === state.dealerIndex ? `<span class="badge bg-warning text-dark ms-1">${t('dealerBadge')}</span>` : ''}</span>
+          <strong class="text-warning">${t('winsUnit', p.wins)}</strong>
+        </div>`)
+        .join('');
+    }
+
+    function updateRuleBadge() {
+      const winText =
+        settings.winMode === 'one_card_priority' ? t('badgeWinPriority') :
+        settings.winMode === 'first_one_card' ? t('badgeWinFirstOne') : t('badgeWinClassic');
+      const pairText = settings.pairRule === 'rank' ? t('badgePairRank') : t('badgePairRankColor');
+      const betShown = state.roundBet !== undefined && state.players.length ? state.roundBet : settings.bet;
+      document.getElementById('ruleModeBadge').textContent = `${winText} • ${pairText} • ${t('betBadge', formatMoney(betShown))}`;
+    }
+
+    function applySettings() {
+      settings.lang = document.getElementById('setLanguage').value;
+      try { localStorage.setItem('sikou_lang', settings.lang); } catch (e) {}
+      settings.winMode = document.getElementById('setWinMode').value;
+      settings.pairRule = document.getElementById('setPairRule').value;
+      settings.botSpeed = parseInt(document.getElementById('setBotSpeed').value, 10);
+      settings.sound = document.getElementById('setSound').checked;
+      settings.username = document.getElementById('setUsername').value.trim().slice(0, 14);
+      const newBet = parseInt(document.getElementById('setBet').value, 10);
+      if (BET_OPTIONS.includes(newBet)) settings.bet = newBet;
+      try {
+        localStorage.setItem('sikou_name', settings.username);
+        localStorage.setItem('sikou_bet', String(settings.bet));
+      } catch (e) {}
+      applyLanguageUI();
+    }
+
+    function syncPlayerCountButtons() {
+      document.querySelectorAll('#playerCountSelector .player-count-btn, #startPlayerCount .player-count-btn, #lobbyCountSel .player-count-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.count, 10) === settings.playerCount);
+      });
+    }
+
+    document.querySelectorAll('#playerCountSelector .player-count-btn, #startPlayerCount .player-count-btn, #lobbyCountSel .player-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.playerCount = parseInt(btn.dataset.count, 10);
+        syncPlayerCountButtons();
+        updateLobbySeatHint();
+      });
+    });
+
+    function updateStartSummary() {
+      const cn = document.getElementById('chipName');
+      if (cn) cn.textContent = '👤 ' + getPlayerName(0);
+      const cb = document.getElementById('chipBalance');
+      if (cb) cb.textContent = '💰 ' + formatMoney(wallet.human);
+      const cbet = document.getElementById('chipBet');
+      if (cbet) cbet.textContent = '🎯 ' + t('betBadge', formatMoney(settings.bet));
+      const lt = document.getElementById('startLangText');
+      if (lt) lt.textContent = t('langQuickText');
+    }
+
+    function startGameFromStartScreen() {
+      if (net.role) netLeave();
+      document.getElementById('startScreen').classList.add('d-none');
+      state.round = 1;
+      state.dealerIndex = 0;
+      startRound(false);
+    }
+
+    function goToStartScreen() {
+      if (net.role) netLeave();
+      const inst = bootstrap.Modal.getInstance(document.getElementById('menuModal'));
+      if (inst) inst.hide();
+      clearAllTimers();
+      hideResultPanel();
+      state.phase = 'IDLE';
+      state.players = [];
+      document.getElementById('opponentsLayer').innerHTML = '';
+      document.getElementById('humanHand').innerHTML = '';
+      document.getElementById('pairsTray-0').innerHTML = '';
+      document.getElementById('openSlot-0').innerHTML = '';
+      updateStartSummary();
+      updateMoneyUI();
+      document.getElementById('startScreen').classList.remove('d-none');
+    }
+
+    document.getElementById('deckStack').addEventListener('click', () => {
+      if (state.currentPlayer === 0 && state.phase === 'WAIT_FLIP') {
+        humanClickPass();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('setBet').innerHTML = BET_OPTIONS
+        .map(b => `<option value="${b}">${formatMoney(b)}</option>`).join('');
+      applyCardTheme();
+      buildWheel();
+      chatBuildPickers();
+      document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') chatSendText(); });
+      document.getElementById('spinModal').addEventListener('show.bs.modal', refreshSpinUI);
+      applyLanguageUI();
+      updateMoneyUI();
+      updateStartSummary();
+    });
+  </script>
+</body>
+</html>
